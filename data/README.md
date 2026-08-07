@@ -23,3 +23,5 @@ Small dataset used for testing and demonstrations.
 ## Note
 
 Large datasets are not uploaded to GitHub.
+
+Raw_Dataset-https://www.kaggle.com/datasets/rutvikmevada/neural-nexus-telco-customer-churn
