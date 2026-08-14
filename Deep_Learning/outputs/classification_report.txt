@@ -1,0 +1,26 @@
+============================================================
+CUSTOMER CHURN — BASELINE MLP — TEST SET EVALUATION
+============================================================
+Model checkpoint : /home/claude/Deep_Learning/models/best_model.pt
+Test set size    : 45000
+
+Accuracy  : 0.7735
+Precision : 0.6213
+Recall    : 0.3684
+F1 Score  : 0.4625
+ROC-AUC   : 0.7823
+
+Confusion Matrix
+                 Predicted No   Predicted Yes
+Actual No        30420         2673          
+Actual Yes       7521          4386          
+
+Classification Report
+              precision    recall  f1-score   support
+
+    No Churn       0.80      0.92      0.86     33093
+       Churn       0.62      0.37      0.46     11907
+
+    accuracy                           0.77     45000
+   macro avg       0.71      0.64      0.66     45000
+weighted avg       0.75      0.77      0.75     45000
