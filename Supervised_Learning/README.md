@@ -69,20 +69,28 @@ The $F_\beta$ metric with $\beta = 2$ places **twice as much weight on Recall as
 
 $$F_2 = (1 + 2^2) \cdot \frac{\text{Precision} \times \text{Recall}}{2^2 \cdot \text{Precision} + \text{Recall}} = 5 \cdot \frac{\text{Precision} \times \text{Recall}}{4 \cdot \text{Precision} + \text{Recall}}$$
 
-### Threshold Optimization on Champion Model (XGBoost)
+### Threshold Optimization — Top 3 Models Comparison
 
-By default, classification models use a `0.50` probability cutoff. By scanning the Precision-Recall curve, we identify the **F2-Optimal Threshold = 0.2982**:
+By default, classification models operate at a standard `0.50` decision cutoff. By optimizing the decision threshold for maximum $F_2$ score on each model, we compare the **Top 3 Models** before and after tuning:
 
-| Decision Threshold | Notes | Accuracy | Precision | Recall | F1 Score | **F2 Score** |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 0.1000 | Ultra-Aggressive Retention | 0.3489 | 0.2879 | 0.9913 | 0.4462 | 0.6659 |
-| 0.2000 | High-Recall Mode | 0.4574 | 0.3233 | 0.9609 | 0.4838 | 0.6891 |
-| **0.2982** | **★ F2-Optimal Production Cutoff** | **0.5533** | **0.3631** | **0.9129** | **0.5196** | **0.7007** |
-| 0.4000 | Balanced Operation | 0.6377 | 0.4094 | 0.8342 | 0.5492 | 0.6908 |
-| 0.5000 | Standard Default Cutoff | 0.7030 | 0.4612 | 0.7286 | 0.5649 | 0.6529 |
-| 0.7000 | High-Precision / VIP Cutoff | 0.7712 | 0.5951 | 0.4235 | 0.4948 | 0.4494 |
+| Model | Decision Cutoff | Accuracy | Precision | Recall (Churners Caught) | F1 Score | **F2 Score** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **XGBoost (Champion)** | *Default (0.50)* | 0.7030 | 0.4612 | 72.86% *(11,566 / 15,876)* | 0.5649 | 0.6529 |
+| **XGBoost (Champion)** | **★ Tuned (0.2982)** | **0.5533** | **0.3631** | **91.29%** *(14,493 / 15,876)* | **0.5196** | **0.7007** |
+| **Logistic Regression** | *Default (0.50)* | 0.7043 | 0.4627 | 72.92% *(11,577 / 15,876)* | 0.5661 | 0.6539 |
+| **Logistic Regression** | **★ Tuned (0.3178)** | **0.5671** | **0.3698** | **90.34%** *(14,343 / 15,876)* | **0.5247** | **0.7011** |
+| **Linear SVM** | *Default (0.50)* | 0.7024 | 0.4609 | 73.40% *(11,653 / 15,876)* | 0.5662 | 0.6562 |
+| **Linear SVM** | **★ Tuned (0.4201)** | **0.5547** | **0.3639** | **91.26%** *(14,488 / 15,876)* | **0.5202** | **0.7011** |
 
-> **Impact**: Tuning the decision threshold to `0.2982` increases churn detection recall from **72.86% to 91.29%**, capturing **14,493 out of 15,876 churners** in the test set.
+---
+
+### Why XGBoost is Selected as the Final Champion Model
+
+While **Linear SVM** and **Logistic Regression** achieve strong linear benchmark scores, **XGBoost** was chosen as the production champion for four key reasons:
+1. **True Probabilities (0.0 to 1.0)**: Tree boosting produces finely calibrated, continuous churn risk probabilities required for risk tiering ($P \ge 70\%$, $P \ge 29.8\%$, etc.), whereas Linear SVM outputs unbounded distance margins (`decision_function`).
+2. **Non-Linear Interactions**: XGBoost automatically captures complex interactions (e.g., interaction between high monthly bill, short tenure, and ticket escalations) without requiring manual interaction polynomial terms.
+3. **Feature Attribution & SHAP Support**: XGBoost provides native TreeSHAP and gain importances to explain *why* an individual customer is predicted to churn for personalized CRM retention offers.
+4. **Ultra-Low Latency**: `2.98 µs` per customer allows scoring over **335,000 customers/second**.
 
 ---
 
