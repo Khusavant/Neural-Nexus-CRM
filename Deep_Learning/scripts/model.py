@@ -52,6 +52,41 @@ class ChurnMLP(nn.Module):
         return self.network(x)
 
 
+class ChurnMLPImproved(nn.Module):
+    """
+    Regularized variant of ChurnMLP, added to address the overfitting seen in
+    the baseline (training loss keeps falling while validation loss rises).
+
+        Input(input_dim) -> Linear(h1) -> ReLU -> BatchNorm -> Dropout(p)
+                          -> Linear(h2) -> ReLU -> BatchNorm -> Dropout(p)
+                          -> Linear(1)
+
+    Same overall shape and output convention as ChurnMLP (single raw logit,
+    no sigmoid applied) so it's a drop-in replacement wherever ChurnMLP is
+    used. hidden_dims and dropout are configurable via config.Config rather
+    than hardcoded, so different capacities/dropout rates can be compared
+    directly in notebooks/experiments.ipynb.
+    """
+
+    def __init__(self, input_dim: int, hidden_dims=(64, 32), dropout: float = 0.3):
+        super().__init__()
+        h1, h2 = hidden_dims
+        self.network = nn.Sequential(
+            nn.Linear(input_dim, h1),
+            nn.ReLU(),
+            nn.BatchNorm1d(h1),
+            nn.Dropout(dropout),
+            nn.Linear(h1, h2),
+            nn.ReLU(),
+            nn.BatchNorm1d(h2),
+            nn.Dropout(dropout),
+            nn.Linear(h2, 1),
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
 class Preprocessor:
     """
     Wraps the full feature-preparation pipeline:

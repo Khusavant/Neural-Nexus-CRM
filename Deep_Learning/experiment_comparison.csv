@@ -1,0 +1,6 @@
+Experiment,Architecture,Dropout,WeightDecay,ClassWeighting,BestEpoch,EpochsRun,BestValLoss,TrainTime_s,Val_Accuracy@0.5,Val_Precision@0.5,Val_Recall@0.5,Val_F1@0.5,Val_F2@0.5,TunedThreshold,Val_Precision@tuned,Val_Recall@tuned,Val_F1@tuned,Val_F2@tuned,Val_ROC_AUC,Val_PR_AUC
+1. Baseline MLP,Baseline,0.0,0.0,False,1,6,0.4737,16.3,0.7701,0.6108,0.3614,0.4541,0.3935,0.28,0.473,0.7021,0.5652,0.6401,0.7827,0.56
+2. MLP + Dropout,Improved (BN+Dropout),0.3,0.0,False,8,13,0.4726,43.9,0.7709,0.6191,0.349,0.4464,0.3824,0.25,0.4506,0.7604,0.5659,0.6685,0.7841,0.5617
+3. MLP + Dropout + WeightDecay,Improved (BN+Dropout),0.3,0.0001,False,8,13,0.4726,44.8,0.7707,0.6207,0.3429,0.4418,0.3766,0.26,0.4575,0.7415,0.5659,0.6596,0.7841,0.5616
+4. MLP + Class Weighting,Baseline,0.0,0.0,True,2,7,0.8233,20.2,0.6931,0.4518,0.7497,0.5638,0.6624,0.52,0.4631,0.7223,0.5644,0.6496,0.7826,0.5608
+5. Best Regularized + EarlyStop + ClassWeight,Improved (BN+Dropout),0.3,0.0001,True,6,12,0.8218,42.5,0.6965,0.4552,0.7465,0.5655,0.6618,0.54,0.4783,0.6941,0.5664,0.6367,0.7835,0.562

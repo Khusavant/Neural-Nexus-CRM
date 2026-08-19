@@ -1,0 +1,16 @@
+# SHAP explainability layer — additive to whatever Deep_Learning/Supervised_Learning
+# already require (pandas, numpy, scikit-learn, torch, xgboost).
+shap>=0.44
+matplotlib>=3.7
+fastapi>=0.100
+uvicorn>=0.23
+pydantic>=2.0
+
+# Already required elsewhere in the project — listed here only so this
+# folder is pip-installable on its own if needed:
+pandas>=1.5
+numpy>=1.24
+scikit-learn>=1.2
+torch>=2.0
+xgboost>=1.7
+joblib>=1.2

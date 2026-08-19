@@ -1,26 +1,52 @@
-============================================================
-CUSTOMER CHURN — BASELINE MLP — TEST SET EVALUATION
-============================================================
-Model checkpoint : /home/claude/Deep_Learning/models/best_model.pt
-Test set size    : 45000
+======================================================================
+CUSTOMER CHURN -- MLP -- TEST SET EVALUATION (generated from mlp.ipynb)
+======================================================================
+Test set size : 45000
+ROC-AUC       : 0.7837
+PR-AUC        : 0.5696
 
-Accuracy  : 0.7735
-Precision : 0.6213
-Recall    : 0.3684
-F1 Score  : 0.4625
-ROC-AUC   : 0.7823
+--- DEFAULT THRESHOLD = 0.50 ---
+Accuracy  : 0.6985
+Precision : 0.4569
+Recall    : 0.7386
+F1 Score  : 0.5645
+F2 Score  : 0.6575
 
 Confusion Matrix
                  Predicted No   Predicted Yes
-Actual No        30420         2673          
-Actual Yes       7521          4386          
+Actual No        22639         10454         
+Actual Yes       3113          8794          
 
 Classification Report
               precision    recall  f1-score   support
 
-    No Churn       0.80      0.92      0.86     33093
-       Churn       0.62      0.37      0.46     11907
+    No Churn       0.88      0.68      0.77     33093
+       Churn       0.46      0.74      0.56     11907
 
-    accuracy                           0.77     45000
-   macro avg       0.71      0.64      0.66     45000
-weighted avg       0.75      0.77      0.75     45000
+    accuracy                           0.70     45000
+   macro avg       0.67      0.71      0.67     45000
+weighted avg       0.77      0.70      0.72     45000
+
+
+--- TUNED THRESHOLD = 0.54 ---
+Accuracy  : 0.7208
+Precision : 0.4806
+Recall    : 0.6837
+F1 Score  : 0.5645
+F2 Score  : 0.6304
+
+Confusion Matrix
+                 Predicted No   Predicted Yes
+Actual No        24296         8797          
+Actual Yes       3766          8141          
+
+Classification Report
+              precision    recall  f1-score   support
+
+    No Churn       0.87      0.73      0.79     33093
+       Churn       0.48      0.68      0.56     11907
+
+    accuracy                           0.72     45000
+   macro avg       0.67      0.71      0.68     45000
+weighted avg       0.76      0.72      0.73     45000
+
