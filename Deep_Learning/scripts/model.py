@@ -26,6 +26,12 @@ from sklearn.preprocessing import StandardScaler
 
 TARGET_COL = "Churn"
 
+# Columns that identify a record but must never be used as a predictive feature.
+# Preprocessor drops these (if present) before splitting into categorical/numeric
+# columns, so an ID column can't accidentally get one-hot-encoded into the model
+# (which would both leak identity into training and blow up the feature count).
+ID_COLS = ("CustomerID",)
+
 
 class ChurnMLP(nn.Module):
     """
@@ -46,6 +52,41 @@ class ChurnMLP(nn.Module):
             nn.Linear(64, 32),
             nn.ReLU(),
             nn.Linear(32, 1),
+        )
+
+    def forward(self, x):
+        return self.network(x)
+
+
+class ChurnMLPImproved(nn.Module):
+    """
+    Regularized variant of ChurnMLP, added to address the overfitting seen in
+    the baseline (training loss keeps falling while validation loss rises).
+
+        Input(input_dim) -> Linear(h1) -> ReLU -> BatchNorm -> Dropout(p)
+                          -> Linear(h2) -> ReLU -> BatchNorm -> Dropout(p)
+                          -> Linear(1)
+
+    Same overall shape and output convention as ChurnMLP (single raw logit,
+    no sigmoid applied) so it's a drop-in replacement wherever ChurnMLP is
+    used. hidden_dims and dropout are configurable via config.Config rather
+    than hardcoded, so different capacities/dropout rates can be compared
+    directly in notebooks/experiments.ipynb.
+    """
+
+    def __init__(self, input_dim: int, hidden_dims=(64, 32), dropout: float = 0.3):
+        super().__init__()
+        h1, h2 = hidden_dims
+        self.network = nn.Sequential(
+            nn.Linear(input_dim, h1),
+            nn.ReLU(),
+            nn.BatchNorm1d(h1),
+            nn.Dropout(dropout),
+            nn.Linear(h1, h2),
+            nn.ReLU(),
+            nn.BatchNorm1d(h2),
+            nn.Dropout(dropout),
+            nn.Linear(h2, 1),
         )
 
     def forward(self, x):
@@ -73,12 +114,10 @@ class Preprocessor:
         self.feature_names_ = None
 
     def fit_transform(self, df: pd.DataFrame):
-        self.categorical_cols = (
-            df.drop(columns=[TARGET_COL]).select_dtypes(include="object").columns.tolist()
-        )
-        self.numeric_cols = (
-            df.drop(columns=[TARGET_COL]).select_dtypes(include=[np.number]).columns.tolist()
-        )
+        drop_cols = [c for c in (TARGET_COL, *ID_COLS) if c in df.columns]
+        feature_df = df.drop(columns=drop_cols)
+        self.categorical_cols = feature_df.select_dtypes(include="object").columns.tolist()
+        self.numeric_cols = feature_df.select_dtypes(include=[np.number]).columns.tolist()
 
         X_categorical = pd.get_dummies(df[self.categorical_cols], drop_first=True)
         X_numeric = df[self.numeric_cols].copy()
