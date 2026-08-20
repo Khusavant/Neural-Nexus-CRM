@@ -1,0 +1,30 @@
+# Neural Nexus - Customer Churn Platform
+# Python dependencies
+
+# Data processing
+numpy
+pandas
+
+# Machine Learning
+scikit-learn
+xgboost
+
+# Explainable AI
+shap
+
+# Visualization
+matplotlib
+seaborn
+
+# Deep Learning
+torch
+
+# Model/data serialization
+joblib
+
+# API
+fastapi
+uvicorn
+
+# Utilities
+openpyxl

@@ -1,0 +1,541 @@
+{
+  "customer_index": 17,
+  "model": "xgboost",
+  "prediction": 0,
+  "probability": 0.4731,
+  "base_value": 0.005026503466069698,
+  "features": [
+    {
+      "feature": "Age",
+      "value": 60.0,
+      "shap_value": 0.013258751481771469,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Dependents",
+      "value": 0.0,
+      "shap_value": 0.00028459003078751266,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Tenure_Months",
+      "value": 7.0,
+      "shap_value": 0.3859640061855316,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "MonthlyCharges",
+      "value": 51.0,
+      "shap_value": -0.0025518222246319056,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MonthlyCallMinutes",
+      "value": 510.5,
+      "shap_value": -0.19845496118068695,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MonthlySMS",
+      "value": 134.0,
+      "shap_value": -0.12059806287288666,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MonthlyDataUsageGB",
+      "value": 29.01,
+      "shap_value": -0.2891292870044708,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PeakHourUsagePct",
+      "value": 70.4,
+      "shap_value": -0.07129999995231628,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "RoamingUsageMinutes",
+      "value": 2.0,
+      "shap_value": -0.0100101912394166,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "InternationalCallsCount",
+      "value": 0.0,
+      "shap_value": -0.0012603123905137181,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "NightUsagePct",
+      "value": 32.0,
+      "shap_value": -0.05213538557291031,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "WeekendUsagePct",
+      "value": 25.2,
+      "shap_value": -0.004424598067998886,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "AvgSessionDurationMin",
+      "value": 19.9,
+      "shap_value": -0.046789560467004776,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "ActiveDaysPerMonth",
+      "value": 30.0,
+      "shap_value": -0.13310787081718445,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "LatePaymentsCount",
+      "value": 1.0,
+      "shap_value": 0.013251771219074726,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "OutstandingBalance",
+      "value": 674.56,
+      "shap_value": 0.07750338315963745,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "DiscountReceivedPct",
+      "value": 5.0,
+      "shap_value": -0.008404546417295933,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "RechargeFrequency",
+      "value": 2.0,
+      "shap_value": 0.004662596620619297,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "LastRechargeAmount",
+      "value": 65.6,
+      "shap_value": 0.0031464542262256145,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "PaymentDelayDays",
+      "value": 0.0,
+      "shap_value": -0.10744770616292953,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "BillingComplaintsCount",
+      "value": 0.0,
+      "shap_value": -0.013312934897840023,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "NumComplaints",
+      "value": 4.0,
+      "shap_value": 0.15726882219314575,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "ComplaintResolutionTimeHrs",
+      "value": 27.5,
+      "shap_value": -0.01447396818548441,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "CustomerSatisfactionScore",
+      "value": 2.0,
+      "shap_value": 0.07466724514961243,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "SupportCallsCount",
+      "value": 0.0,
+      "shap_value": -0.0035995517391711473,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "TicketEscalationsCount",
+      "value": 0.0,
+      "shap_value": -0.0005952866049483418,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "AvgSignalStrengthPct",
+      "value": 76.4,
+      "shap_value": -0.11618064343929291,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "CallDropRatePct",
+      "value": 3.63,
+      "shap_value": -0.0298159122467041,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "NetworkDowntimeHrs",
+      "value": 5.2,
+      "shap_value": 0.0036129860673099756,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "AvgInternetSpeedMbps",
+      "value": 78.1,
+      "shap_value": -0.06702331453561783,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "CoverageRating",
+      "value": 2.0,
+      "shap_value": 0.03038881905376911,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "MobileAppSessionsPerMonth",
+      "value": 19.0,
+      "shap_value": -0.025563163682818413,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "WebsiteLoginFrequency",
+      "value": 15.0,
+      "shap_value": -0.022840142250061035,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "RewardPoints",
+      "value": 133.0,
+      "shap_value": 0.04363196715712547,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "ReferralCount",
+      "value": 2.0,
+      "shap_value": -0.006180028896778822,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MarketingEmailOpenRatePct",
+      "value": 32.6,
+      "shap_value": -0.00405449653044343,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Gender_Male",
+      "value": 0.0,
+      "shap_value": 0.0013369929511100054,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Gender_Other",
+      "value": 0.0,
+      "shap_value": -4.7535151679767296e-05,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MaritalStatus_Married",
+      "value": 0.0,
+      "shap_value": 0.0003963467897847295,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "MaritalStatus_Single",
+      "value": 0.0,
+      "shap_value": 0.00033937982516363263,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Occupation_Homemaker",
+      "value": 0.0,
+      "shap_value": -0.0021801399998366833,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Occupation_Retired",
+      "value": 0.0,
+      "shap_value": -8.695933502167463e-07,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Occupation_Salaried",
+      "value": 0.0,
+      "shap_value": 7.185697177192196e-05,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Occupation_Student",
+      "value": 0.0,
+      "shap_value": -0.0022086806129664183,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Occupation_Unemployed",
+      "value": 0.0,
+      "shap_value": -0.0009992853738367558,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "IncomeGroup_Low",
+      "value": 0.0,
+      "shap_value": 2.0165382011327893e-05,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "IncomeGroup_Lower-Mid",
+      "value": 0.0,
+      "shap_value": -0.0038393340073525906,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "IncomeGroup_Upper-Mid",
+      "value": 0.0,
+      "shap_value": 0.0007807969814166427,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Education_Diploma",
+      "value": 0.0,
+      "shap_value": -0.0002941490965895355,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Education_High School",
+      "value": 0.0,
+      "shap_value": -0.00020504381973296404,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Education_Master",
+      "value": 0.0,
+      "shap_value": 5.921203410252929e-05,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Education_PhD",
+      "value": 0.0,
+      "shap_value": 0.0004742878954857588,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "Region_East",
+      "value": 0.0,
+      "shap_value": -0.00044031516881659627,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Region_North",
+      "value": 0.0,
+      "shap_value": -0.00017132723587565124,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Region_South",
+      "value": 0.0,
+      "shap_value": -2.2426454961532727e-05,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "Region_West",
+      "value": 0.0,
+      "shap_value": -3.470281444606371e-05,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "CityType_Suburban",
+      "value": 0.0,
+      "shap_value": 7.882167119532824e-05,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "CityType_Urban",
+      "value": 0.0,
+      "shap_value": -0.0003135032602585852,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "ContractType_One Year",
+      "value": 0.0,
+      "shap_value": 0.1422392874956131,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "ContractType_Two Year",
+      "value": 0.0,
+      "shap_value": 0.1487361490726471,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "PlanType_Prepaid",
+      "value": 0.0,
+      "shap_value": -0.0015883599407970905,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "InternetType_5G",
+      "value": 0.0,
+      "shap_value": -0.00035369163379073143,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "InternetType_DSL",
+      "value": 0.0,
+      "shap_value": 7.39664610591717e-05,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "InternetType_Fiber",
+      "value": 0.0,
+      "shap_value": -0.0003260042576584965,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "InternetType_No Internet",
+      "value": 0.0,
+      "shap_value": -0.00010437044693389907,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "VoicePlan_Yes",
+      "value": 0.0,
+      "shap_value": 0.0009670376311987638,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "SMSPlan_Yes",
+      "value": 0.0,
+      "shap_value": 0.0007530791335739195,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "OTTSubscription_Yes",
+      "value": 0.0,
+      "shap_value": -0.002318993676453829,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "InternationalCalling_Yes",
+      "value": 0.0,
+      "shap_value": -0.00016349782526958734,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "FamilyPlan_Yes",
+      "value": 0.0,
+      "shap_value": -0.0008473313064314425,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PaymentMethod_Credit Card",
+      "value": 0.0,
+      "shap_value": -9.866018081083894e-05,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PaymentMethod_Debit Card",
+      "value": 0.0,
+      "shap_value": -0.0024253258015960455,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PaymentMethod_E-Wallet",
+      "value": 0.0,
+      "shap_value": -0.0009048085776157677,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PaymentMethod_Net Banking",
+      "value": 0.0,
+      "shap_value": -0.0008180070435628295,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "PaymentMethod_UPI",
+      "value": 0.0,
+      "shap_value": -0.0004056436591781676,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "AutoPay_Yes",
+      "value": 0.0,
+      "shap_value": 0.11290636658668518,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "LoyaltyProgramMember_Yes",
+      "value": 0.0,
+      "shap_value": 0.04086871072649956,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "PromotionAcceptance_Yes",
+      "value": 0.0,
+      "shap_value": -0.00022609939333051443,
+      "direction": "decreases_churn_risk"
+    }
+  ],
+  "top_positive_drivers": [
+    {
+      "feature": "Tenure_Months",
+      "value": 7.0,
+      "shap_value": 0.3859640061855316,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "NumComplaints",
+      "value": 4.0,
+      "shap_value": 0.15726882219314575,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "ContractType_Two Year",
+      "value": 0.0,
+      "shap_value": 0.1487361490726471,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "ContractType_One Year",
+      "value": 0.0,
+      "shap_value": 0.1422392874956131,
+      "direction": "increases_churn_risk"
+    },
+    {
+      "feature": "AutoPay_Yes",
+      "value": 0.0,
+      "shap_value": 0.11290636658668518,
+      "direction": "increases_churn_risk"
+    }
+  ],
+  "top_negative_drivers": [
+    {
+      "feature": "MonthlyDataUsageGB",
+      "value": 29.01,
+      "shap_value": -0.2891292870044708,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MonthlyCallMinutes",
+      "value": 510.5,
+      "shap_value": -0.19845496118068695,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "ActiveDaysPerMonth",
+      "value": 30.0,
+      "shap_value": -0.13310787081718445,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "MonthlySMS",
+      "value": 134.0,
+      "shap_value": -0.12059806287288666,
+      "direction": "decreases_churn_risk"
+    },
+    {
+      "feature": "AvgSignalStrengthPct",
+      "value": 76.4,
+      "shap_value": -0.11618064343929291,
+      "direction": "decreases_churn_risk"
+    }
+  ]
+}
