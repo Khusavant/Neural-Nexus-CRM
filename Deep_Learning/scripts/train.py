@@ -24,6 +24,7 @@ Usage:
 """
 
 import argparse
+import copy
 import random
 from pathlib import Path
 
@@ -39,7 +40,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from model import ChurnMLP, ChurnMLPImproved, Preprocessor, TARGET_COL, get_device
 from config import Config
-from metrics_utils import compute_pos_weight, threshold_sweep, best_threshold_by
+from metrics_utils import compute_pos_weight, threshold_sweep, best_threshold_by, metrics_at_threshold
 
 # --------------------------------------------------------------------------- #
 # Paths (relative to this script's location, so it can be run from anywhere)
@@ -90,6 +91,19 @@ def evaluate_epoch(model, loader, criterion, device):
             correct += (preds == labels).sum().item()
             total += labels.size(0)
     return total_loss / total, correct / total
+
+
+def _collect_probs(model, loader, device):
+    """Full pass over `loader` in eval mode, returning (y_true, probs) as flat arrays."""
+    model.eval()
+    all_probs, all_labels = [], []
+    with torch.no_grad():
+        for features, labels in loader:
+            features = features.to(device)
+            probs = torch.sigmoid(model(features)).cpu().numpy().flatten()
+            all_probs.extend(probs)
+            all_labels.extend(labels.numpy().flatten())
+    return np.asarray(all_labels).astype(int), np.asarray(all_probs)
 
 
 def build_model(config: Config, input_dim: int):
@@ -191,6 +205,24 @@ def train_model(model, train_loader, val_loader, config: Config, device,
 
     # Restore best-validation weights (never keep the final epoch if it wasn't the best).
     model.load_state_dict(best_state)
+
+    # ---- Extra metadata for a self-describing checkpoint (Part 7) ----
+    # Stashed inside `history` (not a new return value) so every existing caller
+    # that unpacks `model, history, best_epoch, best_val_loss = train_model(...)`
+    # keeps working unmodified.
+    #
+    # NOTE: optimizer_state_dict reflects the optimizer's state as of the LAST
+    # epoch trained (not literally re-created at the best epoch's exact step,
+    # which isn't tracked to avoid a deepcopy of Adam's momentum buffers on
+    # every improving epoch). It's saved for "resume training" purposes, not
+    # for exact reproducibility of the best epoch's optimizer step.
+    history["best_optimizer_state_dict"] = copy.deepcopy(optimizer.state_dict())
+
+    y_train_true, train_probs = _collect_probs(model, train_loader, device)
+    y_val_true, val_probs = _collect_probs(model, val_loader, device)
+    history["best_train_metrics"] = metrics_at_threshold(y_train_true, train_probs, 0.5)
+    history["best_val_metrics"] = metrics_at_threshold(y_val_true, val_probs, 0.5)
+
     return model, history, best_epoch, best_val_loss
 
 
@@ -306,10 +338,15 @@ def main(args):
         {
             "epoch": best_epoch,
             "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": history.get("best_optimizer_state_dict"),
+            "train_loss": history["train_loss"][best_epoch - 1],
             "val_loss": best_val_loss,
+            "train_metrics": history.get("best_train_metrics"),
+            "val_metrics": history.get("best_val_metrics"),
             "input_dim": input_dim,
             "config": config.to_dict(),
             "architecture": "ChurnMLPImproved" if config.use_improved_arch else "ChurnMLP",
+            "random_seed": config.random_seed,
         },
         MODELS_DIR / "best_model.pt",
     )
@@ -353,12 +390,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Train the Churn MLP.")
     parser.add_argument("--data_path", type=str, default=str(PROJECT_ROOT / "Cleaned_dataset.csv"),
                          help="Path to the cleaned CSV dataset.")
-    parser.add_argument("--epochs", type=int, default=40)
+    parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--batch_size", type=int, default=256)
     parser.add_argument("--lr", type=float, default=0.001)
     parser.add_argument("--weight_decay", type=float, default=1e-4)
     parser.add_argument("--dropout", type=float, default=0.3)
-    parser.add_argument("--patience", type=int, default=5, help="Early stopping patience (epochs).")
+    parser.add_argument("--patience", type=int, default=6, help="Early stopping patience (epochs).")
     parser.add_argument("--no_improved_arch", action="store_true",
                          help="Use the original plain ChurnMLP instead of ChurnMLPImproved.")
     parser.add_argument("--no_class_weighting", action="store_true",

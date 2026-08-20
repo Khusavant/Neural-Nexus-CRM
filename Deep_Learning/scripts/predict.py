@@ -34,7 +34,7 @@ from pathlib import Path
 import pandas as pd
 import torch
 
-from model import ChurnMLP, ChurnMLPImproved, Preprocessor, TARGET_COL, get_device
+from model import ChurnMLP, ChurnMLPImproved, Preprocessor, TARGET_COL, ID_COLS, get_device
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = SCRIPT_DIR.parent
@@ -52,6 +52,20 @@ def risk_level(prob: float) -> str:
     if prob > RISK_HIGH_MIN:
         return "HIGH"
     return "MEDIUM"
+
+
+def validate_required_features(df: pd.DataFrame, preprocessor: Preprocessor):
+    """
+    Simple pre-flight check: make sure every column the preprocessor was fit on
+    is present in the incoming data. Raises a clear, actionable error instead of
+    letting a missing column surface as an opaque pandas/model exception deep
+    inside preprocessor.transform().
+    """
+    required = set(preprocessor.categorical_cols or []) | set(preprocessor.numeric_cols or [])
+    missing = sorted(required - set(df.columns))
+    if missing:
+        missing_list = "\n".join(f"  - {col}" for col in missing)
+        raise ValueError(f"Missing required features:\n{missing_list}")
 
 
 def load_model(checkpoint, device):
@@ -87,18 +101,23 @@ def main(args):
     # ---------------------- Load new data ---------------------- #
     df = pd.read_csv(args.input)
 
-    true_labels = None
-    if TARGET_COL in df.columns:
-        true_labels = df[TARGET_COL].copy()
-        df_for_transform = df.copy()
-    else:
-        df_for_transform = df.copy()
+    if args.sample:
+        df = df.sample(n=args.sample, random_state=42).reset_index(drop=True)
+
+    true_labels = df[TARGET_COL].copy() if TARGET_COL in df.columns else None
+
+    # Separate CustomerID (or any other ID column) BEFORE preprocessing/validation --
+    # it is a traceability identifier for the retention team, never a model feature.
+    # Preprocessor.transform() would also silently drop it (see model.py), but pulling
+    # it out here keeps the "never enters the network" guarantee explicit and visible.
+    id_col_present = next((c for c in ID_COLS if c in df.columns), None)
+    customer_ids = df[id_col_present].copy() if id_col_present else None
+
+    df_for_transform = df.copy()
+    if TARGET_COL not in df_for_transform.columns:
         df_for_transform[TARGET_COL] = "No"  # placeholder, never used in transform()
 
-    if args.sample:
-        df_for_transform = df_for_transform.sample(n=args.sample, random_state=42).reset_index(drop=True)
-        if true_labels is not None:
-            true_labels = df_for_transform[TARGET_COL]
+    validate_required_features(df_for_transform, preprocessor)
 
     X = preprocessor.transform(df_for_transform)
     X_tensor = torch.tensor(X, dtype=torch.float32).to(device)
@@ -119,6 +138,14 @@ def main(args):
     })
     if true_labels is not None:
         results["actual_churn"] = true_labels.values
+
+    # Reattach CustomerID last (never touched preprocessing/the model) so the
+    # retention team can map each row back to a specific customer.
+    if customer_ids is not None:
+        results.insert(0, id_col_present, customer_ids.values)
+    else:
+        print(f"\nNote: no {ID_COLS[0]!r} column found in --input; "
+              f"predictions are returned without a customer identifier.")
 
     print(results.to_string(index=False))
 

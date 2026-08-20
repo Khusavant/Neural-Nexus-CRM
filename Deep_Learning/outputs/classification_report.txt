@@ -1,9 +1,14 @@
 ======================================================================
-CUSTOMER CHURN -- MLP -- TEST SET EVALUATION (generated from mlp.ipynb)
+CUSTOMER CHURN — MLP — TEST SET EVALUATION
 ======================================================================
-Test set size : 45000
-ROC-AUC       : 0.7837
-PR-AUC        : 0.5696
+Model checkpoint : /home/claude/project/models/best_model.pt
+Test set size    : 45000
+ROC-AUC          : 0.7837
+PR-AUC (Avg Prec): 0.5696
+
+NOTE: the tuned threshold below was selected on the VALIDATION set during
+training (see train.py). It is applied here to the test set for reporting
+only -- no test-set information was used to choose it.
 
 --- DEFAULT THRESHOLD = 0.50 ---
 Accuracy  : 0.6985
@@ -28,7 +33,7 @@ Classification Report
 weighted avg       0.77      0.70      0.72     45000
 
 
---- TUNED THRESHOLD = 0.54 ---
+--- TUNED THRESHOLD = 0.54 (selected on validation set) ---
 Accuracy  : 0.7208
 Precision : 0.4806
 Recall    : 0.6837
@@ -49,4 +54,3 @@ Classification Report
     accuracy                           0.72     45000
    macro avg       0.67      0.71      0.68     45000
 weighted avg       0.76      0.72      0.73     45000
-

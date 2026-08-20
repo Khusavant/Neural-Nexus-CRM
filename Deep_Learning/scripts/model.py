@@ -26,6 +26,12 @@ from sklearn.preprocessing import StandardScaler
 
 TARGET_COL = "Churn"
 
+# Columns that identify a record but must never be used as a predictive feature.
+# Preprocessor drops these (if present) before splitting into categorical/numeric
+# columns, so an ID column can't accidentally get one-hot-encoded into the model
+# (which would both leak identity into training and blow up the feature count).
+ID_COLS = ("CustomerID",)
+
 
 class ChurnMLP(nn.Module):
     """
@@ -108,12 +114,10 @@ class Preprocessor:
         self.feature_names_ = None
 
     def fit_transform(self, df: pd.DataFrame):
-        self.categorical_cols = (
-            df.drop(columns=[TARGET_COL]).select_dtypes(include="object").columns.tolist()
-        )
-        self.numeric_cols = (
-            df.drop(columns=[TARGET_COL]).select_dtypes(include=[np.number]).columns.tolist()
-        )
+        drop_cols = [c for c in (TARGET_COL, *ID_COLS) if c in df.columns]
+        feature_df = df.drop(columns=drop_cols)
+        self.categorical_cols = feature_df.select_dtypes(include="object").columns.tolist()
+        self.numeric_cols = feature_df.select_dtypes(include=[np.number]).columns.tolist()
 
         X_categorical = pd.get_dummies(df[self.categorical_cols], drop_first=True)
         X_numeric = df[self.numeric_cols].copy()

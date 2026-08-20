@@ -17,6 +17,8 @@ from sklearn.metrics import (
     f1_score,
     fbeta_score,
     accuracy_score,
+    balanced_accuracy_score,
+    confusion_matrix,
 )
 
 
@@ -40,9 +42,18 @@ def compute_pos_weight(y_train):
 
 
 def metrics_at_threshold(y_true, probs, threshold):
-    """Precision/recall/F1/F2/accuracy for one threshold. F2 weights recall higher than precision."""
+    """Precision/recall/F1/F2/accuracy/specificity/balanced_accuracy for one threshold.
+
+    F2 weights recall higher than precision. Specificity (true-negative rate) and
+    balanced_accuracy = (recall + specificity) / 2 are included because plain
+    `accuracy` is misleading on an imbalanced target like Churn -- a model that
+    always predicts "No" still scores ~74% accuracy here without catching a
+    single churner. Balanced accuracy makes that failure mode visible.
+    """
     y_true = np.asarray(y_true)
     preds = (probs >= threshold).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y_true, preds, labels=[0, 1]).ravel()
+    specificity = tn / (tn + fp) if (tn + fp) > 0 else 0.0
     return {
         "threshold": threshold,
         "precision": precision_score(y_true, preds, zero_division=0),
@@ -50,6 +61,8 @@ def metrics_at_threshold(y_true, probs, threshold):
         "f1": f1_score(y_true, preds, zero_division=0),
         "f2": fbeta_score(y_true, preds, beta=2, zero_division=0),
         "accuracy": accuracy_score(y_true, preds),
+        "specificity": specificity,
+        "balanced_accuracy": balanced_accuracy_score(y_true, preds),
     }
 
 
