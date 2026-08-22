@@ -1,0 +1,22 @@
+# Environment variables and secrets
+.env
+.env.local
+*.env
+
+# Databases & local runtime data
+*.db
+*.sqlite
+*.sqlite3
+crm.db
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Node.js build & dependencies
+node_modules/
+dist/
+.vite/

@@ -1,0 +1,103 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xl);
+  padding: var(--gap-xl) var(--gap-2xl);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header / breadcrumb */
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-xl);
+  padding-bottom: var(--gap-lg);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.backBtn {
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text-muted);
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: all var(--transition);
+  flex-shrink: 0;
+}
+
+.backBtn:hover {
+  border-color: var(--clr-border-hover);
+  color: var(--clr-text);
+  background: var(--clr-surface);
+}
+
+.headerTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.logo { font-size: 1.1rem; }
+
+.separator { color: var(--clr-border-hover); }
+
+.customerId {
+  font-family: "SF Mono", "Fira Code", monospace;
+  color: var(--clr-accent);
+  font-size: 1rem;
+}
+
+/* Top row: risk + segment + factors */
+.topRow {
+  display: grid;
+  grid-template-columns: 220px 1fr 1fr;
+  gap: var(--gap-lg);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .topRow {
+    grid-template-columns: 1fr;
+  }
+  .page { padding: var(--gap-lg); }
+}
+
+/* Retention actions */
+.actionsSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+}
+
+.sectionTitle {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-text-muted);
+}
+
+.actionsRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap-lg);
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .actionsRow { grid-template-columns: 1fr; }
+}
+
+.actionCard {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-lg);
+  padding: var(--gap-lg);
+}

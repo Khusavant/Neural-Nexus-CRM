@@ -1,0 +1,70 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.btn {
+  align-self: flex-start;
+  background: var(--clr-accent-dim);
+  border: 1px solid var(--clr-accent);
+  color: #c7d2fe;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(99,102,241,0.25);
+  box-shadow: 0 0 16px var(--clr-accent-glow);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Email card */
+.card {
+  padding: var(--gap-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+  animation: fadeSlide 0.3s ease;
+}
+
+.emailHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.from {
+  font-size: 0.75rem;
+  color: var(--clr-text-muted);
+}
+
+.subject {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--clr-text);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--clr-border);
+}
+
+.body {
+  font-size: 0.875rem;
+  color: var(--clr-text-dim);
+  line-height: 1.75;
+  white-space: pre-wrap;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
