@@ -7,90 +7,67 @@ React (Vite) dashboard for the Customer Churn Prediction & Retention platform.
 | Layer | Choice |
 |---|---|
 | Framework | Vite + React 18 |
-| Styling | CSS Modules (dark glassmorphism theme) |
-| State | `useState` + `useCallback` (no external state library) |
-| Routing | Single-page state switch (no router library) |
+| Styling | Vanilla CSS Modules (dark glassmorphism theme) |
+| State | React hooks (`useState`, `useCallback`, `useMemo`) |
+| API Client | Fetch API wrapper (`src/api/client.js`) |
 
-## Setup
+## Quick Setup Guide
 
+Follow these steps to run the frontend locally:
+
+### 1. Configure Environment Variables
 ```bash
 cd Frontend_BackEnd/frontend
 
-# 1. Install dependencies
+# Copy environment template to .env
+cp .env.example .env
+```
+
+The `.env` file defaults to:
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+> **Security Note**: Never commit your real `.env` file — it's already gitignored, keep it that way.
+
+### 2. Install Dependencies & Start Dev Server
+```bash
+# Install Node dependencies
 npm install
 
-# 2. Set the backend URL (optional — defaults to http://127.0.0.1:8000)
-cp .env.example .env.local
-# Edit .env.local if your backend runs on a different port
-
-# 3. Start the dev server
+# Start Vite development server
 npm run dev
 ```
 
-The app will open at **http://localhost:5173**
+- Web App URL: **http://localhost:5173**
 
-## Connecting to the Backend
+---
 
-The frontend never calls Groq directly.
-All LLM calls happen server-side in the FastAPI backend.
+## Backend Dependency Setup
 
-Make sure the backend is running first:
+Make sure the FastAPI backend is running so the React app can fetch live customer predictions, SHAP factors, and Groq retention actions:
 
+### 1. Get a Free Groq API Key
+- Go to [console.groq.com](https://console.groq.com)
+- Sign up or log in, then create an API key under **API Keys** *(free, ~2 minutes)*.
+
+### 2. Launch Backend Server
 ```bash
 cd Frontend_BackEnd/backend
-source venv/bin/activate
-uvicorn main:app --reload   # runs at http://127.0.0.1:8000
+
+# Copy backend env and set GROQ_API_KEY=your_key_here & USE_REAL_DATA=true
+cp .env.example .env
+
+# Install Python packages and start FastAPI
+pip install -r requirements.txt
+python seed.py
+uvicorn main:app --reload
 ```
+
+---
 
 ## Features
 
-### CRM Table (main landing)
-- Lists all 20 customers sorted by churn probability (highest risk first)
-- Summary stats: total · high risk · not contacted · resolved
-- Colour-coded risk tier and status badges
-- Inline status dropdown — update retention status without leaving the table
-- Click any row → opens customer detail view
-
-### Customer Detail View
-- Back button returns to CRM table
-- **Risk Card** — CSS arc gauge showing churn probability, colour-coded by tier
-- **Top Factors** — SHAP-style factors with ▲/▼ direction arrows and impact bars
-- **Segment Card** — customer segment with icon
-- **Generate Retention Email** — calls backend → Groq → returns subject + body in email preview card
-- **Generate Call Script** — calls backend → Groq → returns bullet talking points with copy button
-- Full loading and error states on all async actions
-
-## Env Variables
-
-| Variable | Default | Description |
-|---|---|---|
-| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | FastAPI backend URL |
-
-## Folder Structure
-
-```
-src/
-├── api/
-│   └── client.js          # All API calls (listCustomers, getCustomerContext, generateEmail, generateCallScript, updateStatus)
-├── components/
-│   ├── CRMTable/          # Sortable customer table
-│   ├── RiskCard/          # Arc gauge + risk badge
-│   ├── FactorsList/       # SHAP factors with direction arrows
-│   ├── SegmentCard/       # Customer segment card
-│   ├── EmailPreview/      # Email generation + preview
-│   ├── CallScriptPreview/ # Call script generation + bullet list
-│   ├── StatusBadge/       # Reusable risk/status pill badges
-│   ├── LoadingSpinner/    # Reusable spinner
-│   └── ErrorBanner/       # Reusable error display
-├── pages/
-│   ├── CRMTablePage.jsx   # Main landing view
-│   └── CustomerDetail.jsx # Per-customer detail view
-├── App.jsx                # Root: state-switches between views
-└── index.css              # Global design tokens + reset
-```
-
-## Notes
-
-- No Groq API key needed on the frontend — only the backend `.env` needs it.
-- Re-seed demo data: `python seed.py` in the backend directory.
-- When real model artifacts are ready, only `mock_shap_data.py` in the backend needs updating.
+- **CRM Table View**: Search 10,000 customers, filter by risk tier, view summary metrics, update retention status inline.
+- **Customer Detail View**: Real-time risk gauge, SHAP drivers with direction arrows, K-Means segment badges.
+- **AI Retention Actions**: Server-side Groq LLM email generation and rep talking point call scripts.
