@@ -1,0 +1,235 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xl);
+  padding: var(--gap-xl) var(--gap-2xl);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: var(--gap-lg);
+  border-bottom: 1px solid var(--clr-border);
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.logo { font-size: 1.5rem; }
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--clr-text-muted);
+  margin-top: 2px;
+}
+
+/* Stats row */
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--gap-md);
+}
+
+@media (max-width: 768px) {
+  .statsRow { grid-template-columns: repeat(2, 1fr); }
+  .page { padding: var(--gap-lg); }
+}
+
+.stat {
+  padding: var(--gap-md) var(--gap-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.statVal {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  line-height: 1;
+}
+
+.statHigh { color: var(--clr-high); }
+.statWarn { color: var(--clr-medium); }
+.statGood { color: var(--clr-low); }
+
+.statLabel {
+  font-size: 0.75rem;
+  color: var(--clr-text-muted);
+  letter-spacing: 0.03em;
+}
+
+/* Controls Bar (Search & Filter) */
+.controlsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-md);
+  flex-wrap: wrap;
+}
+
+.searchGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 280px;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  font-size: 0.85rem;
+  color: var(--clr-text-muted);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  padding: 10px 36px 10px 36px;
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  border-radius: var(--radius-md);
+  color: var(--clr-text);
+  font-size: 0.875rem;
+  font-family: inherit;
+  transition: border-color var(--transition);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 12px var(--clr-accent-glow);
+}
+
+.clearBtn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: var(--clr-text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.filterLabel {
+  font-size: 0.8rem;
+  color: var(--clr-text-muted);
+  font-weight: 500;
+}
+
+.filterSelect {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text);
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.filterSelect:focus {
+  outline: none;
+  border-color: var(--clr-accent);
+}
+
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; gap: var(--gap-md); }
+
+.empty {
+  color: var(--clr-text-muted);
+  font-size: 0.9rem;
+  padding: var(--gap-xl);
+  text-align: center;
+}
+
+.empty code {
+  background: var(--clr-surface-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  color: var(--clr-accent);
+}
+
+/* Pagination controls */
+.paginationBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gap-md) var(--gap-sm);
+  font-size: 0.85rem;
+  color: var(--clr-text-muted);
+  flex-wrap: wrap;
+  gap: var(--gap-md);
+}
+
+.pageInfo strong {
+  color: var(--clr-text);
+}
+
+.pageButtons {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-md);
+}
+
+.pageNum {
+  font-weight: 500;
+  color: var(--clr-text-dim);
+}
+
+.pageBtn {
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  color: var(--clr-text);
+  padding: 6px 14px;
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: var(--clr-surface-2);
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: var(--gap-lg);
+  border-top: 1px solid var(--clr-border);
+  font-size: 0.75rem;
+  color: var(--clr-text-muted);
+}
+
+.hint {
+  color: var(--clr-accent);
+  font-style: italic;
+}

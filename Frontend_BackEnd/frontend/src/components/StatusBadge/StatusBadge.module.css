@@ -1,0 +1,24 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Risk tier */
+.high   { background: var(--clr-high-bg);   color: var(--clr-high);   border: 1px solid rgba(239,68,68,.25); }
+.medium { background: var(--clr-medium-bg); color: var(--clr-medium); border: 1px solid rgba(245,158,11,.25); }
+.low    { background: var(--clr-low-bg);    color: var(--clr-low);    border: 1px solid rgba(16,185,129,.25); }
+
+/* Retention status */
+.notContacted  { background: rgba(107,114,128,.12); color: var(--clr-not-contacted);  border: 1px solid rgba(107,114,128,.25); }
+.emailSent     { background: rgba(59,130,246,.12);  color: var(--clr-email-sent);     border: 1px solid rgba(59,130,246,.25); }
+.callScheduled { background: rgba(139,92,246,.12);  color: var(--clr-call-scheduled); border: 1px solid rgba(139,92,246,.25); }
+.resolved      { background: var(--clr-low-bg);     color: var(--clr-resolved);       border: 1px solid rgba(16,185,129,.25); }
+
+.unknown { color: var(--clr-text-muted); font-size: 0.8rem; }

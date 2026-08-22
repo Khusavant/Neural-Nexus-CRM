@@ -1,0 +1,80 @@
+.card {
+  padding: var(--gap-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-md);
+}
+
+.title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--clr-text-muted);
+}
+
+.list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-sm);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--gap-sm) var(--gap-md);
+  border-radius: var(--radius-sm);
+  transition: background var(--transition);
+}
+
+.item:hover { background: rgba(255,255,255,0.03); }
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-sm);
+}
+
+.arrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  width: 16px;
+  text-align: center;
+}
+
+.up   { color: var(--clr-risk-up); }
+.down { color: var(--clr-risk-down); }
+
+.meaning {
+  flex: 1;
+  font-size: 0.875rem;
+  color: var(--clr-text);
+}
+
+.impact {
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.impactUp   { color: var(--clr-risk-up); }
+.impactDown { color: var(--clr-risk-down); }
+
+/* Mini bar */
+.barTrack {
+  height: 3px;
+  background: var(--clr-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+.barUp   { background: var(--clr-risk-up); }
+.barDown { background: var(--clr-risk-down); }
