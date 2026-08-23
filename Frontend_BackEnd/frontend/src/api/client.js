@@ -40,6 +40,11 @@ export async function listCustomers() {
   return apiFetch("/customers?limit=50000");
 }
 
+/** Health check endpoint to verify backend ML pipeline connectivity. */
+export async function getHealthCheck() {
+  return apiFetch("/");
+}
+
 
 /**
  * Get full churn context for one customer.

@@ -99,19 +99,38 @@
   gap: 8px;
   padding: 8px 12px;
   border-radius: var(--radius-md);
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.online {
   background: rgba(16, 185, 129, 0.08);
   border: 1px solid rgba(16, 185, 129, 0.2);
   color: #34d399;
-  font-size: 0.75rem;
-  font-weight: 500;
+}
+
+.offline {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: #f87171;
 }
 
 .statusDot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.dotOnline {
   background: #10b981;
   box-shadow: 0 0 8px #10b981;
+}
+
+.dotOffline {
+  background: #ef4444;
+  box-shadow: 0 0 8px #ef4444;
 }
 
 .statusIcon {
