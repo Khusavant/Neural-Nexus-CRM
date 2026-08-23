@@ -121,3 +121,22 @@ button {
 .text-muted  { color: var(--clr-text-muted); }
 .text-dim    { color: var(--clr-text-dim); }
 .text-accent { color: var(--clr-accent); }
+
+/* Page view transitions */
+.viewContainer {
+  width: 100%;
+  min-height: 100vh;
+  animation: fadeInView 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInView {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+

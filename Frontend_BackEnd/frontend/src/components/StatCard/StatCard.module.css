@@ -1,0 +1,115 @@
+.card {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--clr-surface);
+  border: 1px solid var(--clr-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 120px;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--clr-border-hover);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.iconWrap {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--clr-text-muted);
+}
+
+.trendWrap {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+.mainRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.valGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.value {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--clr-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.title {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--clr-text-muted);
+  margin-top: 4px;
+}
+
+.sparklineWrap {
+  width: 90px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.sparklineSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Color Variants */
+.default {
+  background: linear-gradient(145deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+}
+.default .iconWrap { background: rgba(99, 102, 241, 0.15); color: #818cf8; }
+.default .sparklinePath { stroke: #818cf8; }
+.default .trendWrap { color: #818cf8; }
+
+.highRisk {
+  background: linear-gradient(145deg, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+.highRisk .iconWrap { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+.highRisk .sparklinePath { stroke: #f87171; }
+.highRisk .trendWrap { color: #f87171; }
+
+.warn {
+  background: linear-gradient(145deg, rgba(120, 53, 15, 0.25) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.warn .iconWrap { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+.warn .sparklinePath { stroke: #fbbf24; }
+.warn .trendWrap { color: #fbbf24; }
+
+.resolved {
+  background: linear-gradient(145deg, rgba(6, 78, 59, 0.25) 0%, rgba(15, 23, 42, 0.8) 100%);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+.resolved .iconWrap { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+.resolved .sparklinePath { stroke: #34d399; }
+.resolved .trendWrap { color: #34d399; }

@@ -132,20 +132,29 @@ def predict_churn(customer_features: dict, model_type: str = "supervised") -> di
       - 'deep_learning' (PyTorch ChurnMLP model)
     risk_tier: >= 0.7 high, >= 0.45 medium, else low.
     """
-    preprocessor, pytorch_model = _get_preprocessor_and_model()
-    df = _prepare_input_df(customer_features, preprocessor)
-    X = preprocessor.transform(df)
-
     if model_type == "supervised":
         xgb_model = _get_supervised_model()
         if xgb_model is not None:
-            probs = xgb_model.predict_proba(X)
+            from preprocessing.preprocessing import XGBoostFeatureSchema
+            schema = XGBoostFeatureSchema()
+            raw_df = pd.DataFrame([customer_features])
+            for col in schema.categorical_cols:
+                if col not in raw_df.columns:
+                    raw_df[col] = "Unknown"
+            for col in schema.numeric_cols:
+                if col not in raw_df.columns:
+                    raw_df[col] = 0
+            X_xgb = schema.transform(raw_df)
+            probs = xgb_model.predict_proba(X_xgb)
             prob = float(probs[0][1])
         else:
             logger.warning("XGBoost model file not found, falling back to PyTorch Deep Learning model.")
             model_type = "deep_learning"
 
     if model_type != "supervised":
+        preprocessor, pytorch_model = _get_preprocessor_and_model()
+        df = _prepare_input_df(customer_features, preprocessor)
+        X = preprocessor.transform(df)
         device = get_device()
         X_tensor = torch.tensor(X, dtype=torch.float32).to(device)
         with torch.no_grad():
@@ -154,11 +163,12 @@ def predict_churn(customer_features: dict, model_type: str = "supervised") -> di
 
     churn_probability = round(prob, 4)
     if churn_probability >= 0.7:
-        risk_tier = "high"
+        risk_tier = "High"
     elif churn_probability >= 0.45:
-        risk_tier = "medium"
+        risk_tier = "Medium"
     else:
-        risk_tier = "low"
+        risk_tier = "Low"
+
 
     return {
         "churn_probability": churn_probability,
@@ -176,11 +186,17 @@ def get_customer_segment(customer_features: dict) -> dict:
     
     if hasattr(scaler, "feature_names_in_"):
         feat_names = list(scaler.feature_names_in_)
-        df = pd.DataFrame([customer_features])
+        df_raw = pd.DataFrame([customer_features])
+        cat_cols_to_encode = [c for c in ["Gender", "IncomeGroup", "CityType"] if c in df_raw.columns]
+        if cat_cols_to_encode:
+            df_dummies = pd.get_dummies(df_raw, columns=cat_cols_to_encode)
+        else:
+            df_dummies = df_raw.copy()
+
         for col in feat_names:
-            if col not in df.columns:
-                df[col] = 0
-        X_df = df[feat_names]
+            if col not in df_dummies.columns:
+                df_dummies[col] = 0
+        X_df = df_dummies[feat_names]
         X_scaled = scaler.transform(X_df)
     else:
         preprocessor, _ = _get_preprocessor_and_model()
@@ -201,6 +217,7 @@ def get_customer_segment(customer_features: dict) -> dict:
             "name": f"Segment {cluster_id}",
             "description": "Customer segment based on usage and behavioral metrics.",
         }
+
 # Comprehensive feature business meanings lookup dictionary
 BUSINESS_MEANINGS = {
     "MonthlyCharges": "monthly billing amount",
@@ -257,11 +274,13 @@ def _format_business_meaning(feat_name: str, impact: float, val=None) -> str:
         return "low customer satisfaction rating" if is_risk else "high customer satisfaction rating"
 
     if feat_name == "Tenure_Months":
-        if val is not None and val >= 24:
-            return "customer tenure in months"
-        elif val is not None and val < 12:
-            return "short customer tenure in months"
-        return "customer tenure in months"
+        if val is not None:
+            if val >= 24:
+                return "long customer tenure"
+            elif val < 12:
+                return "short customer tenure in months"
+        return "short customer tenure in months" if is_risk else "long customer tenure"
+
 
     if feat_name == "ContractType_Two Year":
         return "two-year contract commitment" if (val == 1.0 or val is True) else "lack of long-term contract commitment"
@@ -319,7 +338,12 @@ def explain_prediction(customer_features: dict, model_key: str = "xgboost", top_
         factors.sort(key=lambda x: abs(x["impact"]), reverse=True)
         return factors[:top_n]
     except Exception as exc:
-        logger.warning(f"Rutvik's Explainable_AI local explanation failed ({exc}); using fallback SHAP calculation.")
+        logger.error(
+            "🚨 CRITICAL WARNING: Rutvik's Explainable_AI local explanation module failed (%s)! "
+            "Falling back to DeepExplainer calculation.",
+            exc,
+            exc_info=True,
+        )
         preprocessor, pytorch_model = _get_preprocessor_and_model()
         df = _prepare_input_df(customer_features, preprocessor)
         X = preprocessor.transform(df)
@@ -340,7 +364,7 @@ def explain_prediction(customer_features: dict, model_key: str = "xgboost", top_
         factors = []
         for idx, impact in enumerate(shap_vals):
             feat_name = feature_names[idx] if idx < len(feature_names) else f"feature_{idx}"
-            b_meaning = BUSINESS_MEANINGS.get(feat_name, feat_name.replace("_", " ").lower())
+            b_meaning = _format_business_meaning(feat_name, float(impact))
             factors.append({
                 "feature": feat_name,
                 "impact": round(float(impact), 4),
@@ -348,5 +372,6 @@ def explain_prediction(customer_features: dict, model_key: str = "xgboost", top_
             })
         factors.sort(key=lambda x: abs(x["impact"]), reverse=True)
         return factors[:top_n]
+
 
 

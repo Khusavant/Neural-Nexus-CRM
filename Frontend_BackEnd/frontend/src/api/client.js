@@ -37,8 +37,9 @@ async function apiFetch(path, options = {}) {
 
 /** List all customers from the CRM database, sorted by churn probability. */
 export async function listCustomers() {
-  return apiFetch("/customers?limit=10000");
+  return apiFetch("/customers?limit=50000");
 }
+
 
 /**
  * Get full churn context for one customer.
@@ -80,3 +81,26 @@ export async function updateStatus(customerId, status) {
     body: JSON.stringify({ status }),
   });
 }
+
+/**
+ * Create a new customer and execute real prediction pipeline immediately.
+ * Returns: full CustomerContext { prediction, explanation, segment }
+ */
+export async function createCustomer(customerData) {
+  return apiFetch("/customers", {
+    method: "POST",
+    body: JSON.stringify(customerData),
+  });
+}
+
+/**
+ * Generate AI Executive Churn Assessment via Groq LLM.
+ * Returns: { insight: string }
+ */
+export async function generateExecutiveInsight(metrics) {
+  return apiFetch("/customers/executive-insight", {
+    method: "POST",
+    body: JSON.stringify(metrics),
+  });
+}
+

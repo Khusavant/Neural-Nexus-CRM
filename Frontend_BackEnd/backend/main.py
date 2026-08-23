@@ -25,11 +25,30 @@ from routers import customers, generate
 # Create all tables defined in models.py if they don't exist yet
 Base.metadata.create_all(bind=engine)
 
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
 app = FastAPI(
     title="Neural Nexus CRM API",
     description="Customer Churn Prediction & Retention Platform — Backend",
     version="1.0.0",
 )
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc: RequestValidationError):
+    errors = exc.errors()
+    formatted_errors = []
+    for err in errors:
+        loc_parts = [str(x) for x in err.get("loc", []) if str(x) != "body"]
+        loc = " -> ".join(loc_parts) if loc_parts else "field"
+        msg = err.get("msg", "Invalid value")
+        formatted_errors.append(f"[{loc}]: {msg}")
+    error_msg = "; ".join(formatted_errors)
+    return JSONResponse(
+        status_code=400,
+        content={"detail": f"Validation Error: {error_msg}"},
+    )
+
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
 # Locked to the Vite dev server only. Do NOT widen to "*" — that would expose

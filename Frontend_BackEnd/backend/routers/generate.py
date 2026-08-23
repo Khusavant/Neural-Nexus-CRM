@@ -12,8 +12,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Customer
+from db_models import Customer
 from schemas import EmailResponse, CallScriptResponse, CustomerContext
+
 from mock_shap_data import get_full_customer_context
 from llm_email_generator import generate_retention_email
 from call_script_generator import generate_call_script
@@ -104,4 +105,50 @@ def generate_call_script_endpoint(customer_id: str, db: Session = Depends(get_db
         "context_used": context,
         "call_script": script,
     }
+
+
+@router.post("/executive-insight")
+def generate_executive_insight_endpoint(body: dict):
+    """
+    Generates a live AI Executive Churn Assessment via Groq LLM using aggregated CRM database metrics.
+    """
+    import os
+    from openai import OpenAI
+
+    api_key = os.environ.get("GROQ_API_KEY")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="GROQ_API_KEY environment variable not set.")
+
+    model = os.environ.get("GROQ_MODEL", "groq/compound-mini")
+    client = OpenAI(api_key=api_key, base_url="https://api.groq.com/openai/v1")
+
+    total = body.get("total", 10000)
+    high_pct = body.get("highPct", 0)
+    high_count = body.get("highCount", 0)
+    at_risk_rev = body.get("atRiskRevenue", "0")
+    top_segment = body.get("topSegment", "High-Value Enterprise")
+
+    prompt = f"""You are an AI retention analyst for a telecom company.
+Based on our active CRM database metrics:
+- Total Database Size: {total:,} accounts
+- High Risk Churn Profile: {high_pct}% ({high_count:,} accounts)
+- At-Risk Recurring Revenue: ${at_risk_rev}K/month
+- Primary At-Risk Customer Segment: {top_segment}
+
+Provide a concise, 2-sentence executive assessment highlighting the financial revenue at risk and recommending an immediate retention strategy. Return ONLY plain text."""
+
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            messages=[
+                {"role": "system", "content": "You are a concise executive telecom analyst."},
+                {"role": "user", "content": prompt},
+            ],
+            temperature=0.3,
+            max_tokens=150,
+        )
+        insight_text = response.choices[0].message.content.strip()
+        return {"insight": insight_text}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Groq API connection error: {str(e)}")
 

@@ -24,7 +24,8 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.append(str(BACKEND_DIR))
 
 from database import Base, SessionLocal, engine
-from models import Customer
+from db_models import Customer
+
 
 # Now add EXPLAINABLE_AI_DIR for model bridge
 if str(EXPLAINABLE_AI_DIR) not in sys.path:

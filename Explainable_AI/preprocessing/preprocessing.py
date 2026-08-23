@@ -63,7 +63,7 @@ class XGBoostFeatureSchema:
                 f"Customer record is missing required raw columns: {sorted(missing)}"
             )
 
-        encoded_cat = pd.get_dummies(raw_df[self.categorical_cols], drop_first=True)
+        encoded_cat = pd.get_dummies(raw_df[self.categorical_cols], drop_first=False)
         numeric = raw_df[self.numeric_cols].copy()
         X = pd.concat([numeric, encoded_cat], axis=1)
 

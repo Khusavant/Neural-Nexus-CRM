@@ -1,3 +1,4 @@
+import { ShieldAlert } from "lucide-react";
 import styles from "./RiskCard.module.css";
 
 const TIER_LABEL = { high: "High Risk", medium: "Medium Risk", low: "Low Risk" };
@@ -15,7 +16,11 @@ export default function RiskCard({ prediction }) {
 
   return (
     <div className={`${styles.card} glass`}>
-      <h2 className={styles.title}>Churn Risk</h2>
+      <h2 className={styles.title}>
+        <ShieldAlert size={18} style={{ marginRight: 8, verticalAlign: "text-bottom" }} />
+        Churn Risk
+      </h2>
+
 
       {/* Arc gauge */}
       <div className={styles.gaugeWrap}>

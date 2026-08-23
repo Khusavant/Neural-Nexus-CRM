@@ -19,11 +19,11 @@ from openai import OpenAI
 # ─── Import the canonical approved-offers list from the email generator ───────
 # This is the single source of truth — both generators pull from here so
 # they can never drift apart and make inconsistent promises.
-from llm_email_generator import APPROVED_OFFERS
+from llm_email_generator import APPROVED_OFFERS, clean_all_placeholders
 
 
 SYSTEM_PROMPT = """You are a customer retention specialist trainer writing a call script
-for a telecom customer service representative.
+for a telecom customer service representative at Neural Nexus Telecom.
 
 Rules you must follow strictly:
 1. Only reference offers from this approved list, exactly as written — never invent
@@ -33,8 +33,8 @@ Rules you must follow strictly:
 3. Each bullet should be a sentence the rep can say out loud naturally.
 4. Reference the customer's specific churn risk factors — do not write generic script.
 5. Keep a warm, helpful tone — not pushy or scripted-sounding.
-6. Return ONLY a plain text list of bullet points starting with "•", nothing else.
-   No JSON, no markdown, no headers.
+6. Return ONLY a plain text list of bullet points starting with "•", nothing else. No JSON, no markdown, no headers.
+7. NEVER use bracketed placeholders like [Your Name], [Company], [Customer Name], [Representative], or [Offer]. Always write complete, ready-to-speak text. Refer to the company as "Neural Nexus Telecom" and the rep as "your dedicated retention representative".
 """
 
 USER_PROMPT_TEMPLATE = """Customer context for this call:
@@ -45,7 +45,7 @@ USER_PROMPT_TEMPLATE = """Customer context for this call:
 - Top reasons this customer may be at risk:
 {factors}
 
-Write a 4–6 bullet call script the rep can use to open and handle this retention call. Address the customer by name if greeting them.
+Write a 4–6 bullet call script the rep can use to open and handle this retention call. Address the customer by name if greeting them. Do not use bracketed placeholders.
 """
 
 
@@ -65,16 +65,30 @@ def _build_user_prompt(context: dict) -> str:
     )
 
 
-def _clean_name_placeholders(text: str, name: str) -> str:
-    if not name or not text:
+def _clean_placeholders(text: str, name: str) -> str:
+    if not text:
         return text
-    first_name = name.split()[0]
-    placeholders = [
-        "[Customer Name]", "[Customer's Name]", "[Customer Name],",
-        "[Customer]", "[Customer],", "[Name]", "[Name],"
-    ]
-    for p in placeholders:
-        text = text.replace(p, first_name if ("Hi " in text or "Dear " in text) else name)
+    first_name = name.split()[0] if name else "Valued Customer"
+    full_name = name if name else "Valued Customer"
+
+    replacements = {
+        "[Your Name]": "your account representative",
+        "[My Name]": "your account representative",
+        "[Rep Name]": "your account representative",
+        "[Representative Name]": "your account representative",
+        "[Representative]": "your account representative",
+        "[Company Name]": "Neural Nexus Telecom",
+        "[Company]": "Neural Nexus Telecom",
+        "[Telecom Company]": "Neural Nexus Telecom",
+        "[Customer Name]": full_name,
+        "[Customer's Name]": full_name + "'s",
+        "[Customer]": full_name,
+        "[Name]": first_name,
+    }
+
+    for placeholder, replacement in replacements.items():
+        text = text.replace(placeholder, replacement)
+
     return text
 
 
@@ -125,8 +139,7 @@ def generate_call_script(context: dict, model: str = None) -> str:
         raise ValueError("Model returned empty call script.")
 
     c_name = context.get("customer_name")
-    if c_name:
-        raw_output = _clean_name_placeholders(raw_output, c_name)
+    raw_output = clean_all_placeholders(raw_output, c_name)
 
     return raw_output
 

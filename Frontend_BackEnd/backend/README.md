@@ -22,21 +22,15 @@ Follow these steps to get the backend running locally:
 - Sign up or log in
 - Navigate to **API Keys** and click **Create API Key** *(free, takes ~2 minutes)*
 
-### 2. Configure Environment Variables
-```bash
-cd Frontend_BackEnd/backend
+### 2. Environment Variables & Shared Team API Key
+A pre-configured `.env` file containing a shared `GROQ_API_KEY` is committed in this repository for team convenience so teammates can run the project locally without needing to get their own key.
 
-# Copy environment template to .env
-cp .env.example .env
-```
-
-Open `.env` in your editor and paste your API key:
 ```env
-GROQ_API_KEY=your_actual_groq_key_here
+GROQ_API_KEY=gsk_...
 USE_REAL_DATA=true
 ```
 
-> **Security Note**: Never commit your real `.env` file — it's already gitignored, keep it that way.
+> **Shared Key Note**: This repository currently has a shared API key committed for team convenience since it's a private repo. If anything unusual happens (unexpected usage, errors, rate limits, etc.), the key will be revoked and regenerated at [console.groq.com](https://console.groq.com) immediately — team members should flag anything odd right away.
 
 ### 3. Install Dependencies & Seed Database
 ```bash

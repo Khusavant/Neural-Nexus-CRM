@@ -1,84 +1,123 @@
-.page {
-  min-height: 100vh;
+.dashboardContainer {
   display: flex;
-  flex-direction: column;
-  gap: var(--gap-xl);
-  padding: var(--gap-xl) var(--gap-2xl);
-  max-width: 1400px;
-  margin: 0 auto;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--clr-bg);
+  position: relative;
 }
 
-/* Header / breadcrumb */
+.mainContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+  padding: 24px 28px;
+  max-width: 1600px;
+  overflow-x: hidden;
+}
+
+/* Header / Breadcrumb */
 .header {
   display: flex;
   align-items: center;
-  gap: var(--gap-xl);
-  padding-bottom: var(--gap-lg);
+  gap: 16px;
+  padding-bottom: 16px;
   border-bottom: 1px solid var(--clr-border);
 }
 
 .backBtn {
-  background: var(--clr-surface-2);
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--clr-border);
   color: var(--clr-text-muted);
   padding: 8px 16px;
-  border-radius: var(--radius-md);
-  font-size: 0.875rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
   font-weight: 500;
   transition: all var(--transition);
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
 }
 
 .backBtn:hover {
   border-color: var(--clr-border-hover);
   color: var(--clr-text);
-  background: var(--clr-surface);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .headerTitle {
   display: flex;
   align-items: center;
-  gap: var(--gap-sm);
-  font-size: 1.1rem;
+  gap: 10px;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--clr-text);
 }
 
-.logo { font-size: 1.1rem; }
+.brandName {
+  color: var(--clr-text);
+  font-weight: 600;
+}
 
-.separator { color: var(--clr-border-hover); }
+.separator {
+  color: var(--clr-text-muted);
+  opacity: 0.6;
+}
 
 .customerId {
   font-family: "SF Mono", "Fira Code", monospace;
-  color: var(--clr-accent);
-  font-size: 1rem;
+  color: #818cf8;
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
-/* Top row: risk + segment + factors */
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Top row: 2-column rebalanced risk summary + SHAP factors */
 .topRow {
   display: grid;
-  grid-template-columns: 220px 1fr 1fr;
+  grid-template-columns: 320px 1fr;
   gap: var(--gap-lg);
-  align-items: start;
+  align-items: stretch;
 }
 
-@media (max-width: 900px) {
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-lg);
+}
+
+.rightCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.rightCol > div {
+  height: 100%;
+}
+
+@media (max-width: 1024px) {
   .topRow {
     grid-template-columns: 1fr;
   }
-  .page { padding: var(--gap-lg); }
 }
 
 /* Retention actions */
 .actionsSection {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-lg);
+  gap: 14px;
+  margin-top: 8px;
 }
 
 .sectionTitle {
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--clr-text-muted);
@@ -91,13 +130,16 @@
   align-items: start;
 }
 
-@media (max-width: 768px) {
-  .actionsRow { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+  .actionsRow {
+    grid-template-columns: 1fr;
+  }
 }
 
 .actionCard {
   background: var(--clr-surface);
   border: 1px solid var(--clr-border);
   border-radius: var(--radius-lg);
-  padding: var(--gap-lg);
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }

@@ -30,6 +30,7 @@ Design decisions worth defending to a mentor:
 
 import os
 import json
+import re
 from openai import OpenAI
 
 
@@ -43,7 +44,7 @@ APPROVED_OFFERS = [
     "One month of service free as a loyalty credit",
 ]
 
-SYSTEM_PROMPT = """You are a customer retention email writer for a telecom company.
+SYSTEM_PROMPT = """You are a customer retention email writer for Neural Nexus Telecom.
 
 Rules you must follow strictly:
 1. Only recommend offers from this approved list, exactly as written — never invent
@@ -55,6 +56,7 @@ Rules you must follow strictly:
 4. Keep the email under 150 words.
 5. Return ONLY valid JSON in this exact shape, nothing else, no markdown fences:
    {{"subject": "...", "body": "..."}}
+6. NEVER include bracketed placeholders like [Company], [Your Name], [Customer Name], [Representative], [Company Name]. Always write complete, polished text referencing "Neural Nexus Telecom" and "your dedicated retention representative".
 """
 
 USER_PROMPT_TEMPLATE = """Customer context:
@@ -65,7 +67,7 @@ USER_PROMPT_TEMPLATE = """Customer context:
 - Top reasons this customer may be at risk:
 {factors}
 
-Write a personalized retention email for this customer using the rules provided. Address the customer by name if greeting them.
+Write a personalized retention email for this customer using the rules provided. Address the customer by name if greeting them. Do not use bracketed placeholders.
 """
 
 
@@ -85,16 +87,29 @@ def _build_user_prompt(context: dict) -> str:
     )
 
 
-def _clean_name_placeholders(text: str, name: str) -> str:
-    if not name or not text:
+def clean_all_placeholders(text: str, name: str = "Valued Customer") -> str:
+    if not text:
         return text
-    first_name = name.split()[0]
-    placeholders = [
-        "[Customer Name]", "[Customer's Name]", "[Customer Name],",
-        "[Customer]", "[Customer],", "[Name]", "[Name],"
-    ]
-    for p in placeholders:
-        text = text.replace(p, first_name if ("Hi " in text or "Dear " in text) else name)
+    first_name = name.split()[0] if name else "Valued Customer"
+    full_name = name if name else "Valued Customer"
+
+    text = re.sub(r'\[(?:Your |My |Our |The )?(?:Company|Telecom|Organization|Brand)(?: Name)?\]', 'Neural Nexus Telecom', text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Company\]', 'Neural Nexus Telecom', text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Company Name\]', 'Neural Nexus Telecom', text, flags=re.IGNORECASE)
+    text = re.sub(r'\[(?:Your |My |Rep |Representative )?(?:Name|Sender|Agent|Title)\]', 'your dedicated retention representative', text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Customer\'s Name\]', full_name + "'s", text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Customer Name\]', full_name, text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Customer\]', full_name, text, flags=re.IGNORECASE)
+    text = re.sub(r'\[Name\]', first_name, text, flags=re.IGNORECASE)
+
+    def _catchall(match):
+        inner = match.group(1).lower()
+        if 'company' in inner: return 'Neural Nexus Telecom'
+        if 'name' in inner or 'rep' in inner or 'agent' in inner: return 'your retention representative'
+        if 'customer' in inner: return full_name
+        return ''
+
+    text = re.sub(r'\[([A-Za-z0-9\s/_\-\'\"]{2,40})\]', _catchall, text)
     return text
 
 
@@ -152,9 +167,10 @@ def generate_retention_email(context: dict, model: str = None) -> dict:
         raise ValueError(f"Model JSON missing required keys. Got: {email}")
 
     c_name = context.get("customer_name")
-    if c_name:
-        email["subject"] = _clean_name_placeholders(email["subject"], c_name)
-        email["body"] = _clean_name_placeholders(email["body"], c_name)
+    email["subject"] = clean_all_placeholders(email["subject"], c_name)
+    email["body"] = clean_all_placeholders(email["body"], c_name)
+
+    return email
 
     return email
 

@@ -5,8 +5,8 @@ Pydantic models for FastAPI request/response validation.
 Keeps the API contract explicit and separate from the ORM layer.
 """
 
-from pydantic import BaseModel
-from typing import Optional, List
+from pydantic import BaseModel, Field
+from typing import Optional, List, Literal
 
 
 # ─── Customer (CRM list) ──────────────────────────────────────────────────────
@@ -19,6 +19,7 @@ class CustomerOut(BaseModel):
     segment_name: str
     last_contacted_at: Optional[str] = None
     retention_status: str
+    features_json: Optional[str] = None
 
     class Config:
         from_attributes = True  # allows building from SQLAlchemy ORM objects
@@ -27,6 +28,33 @@ class CustomerOut(BaseModel):
 class StatusUpdate(BaseModel):
     status: str
     # Allowed: "not_contacted" | "email_sent" | "call_scheduled" | "resolved"
+
+
+class NewCustomerCreate(BaseModel):
+    name: str = Field(..., min_length=1, description="Customer full name")
+    Gender: Literal["Male", "Female"]
+    Age: int = Field(..., ge=18, le=100)
+    MaritalStatus: Literal["Single", "Married", "Divorced"]
+    Dependents: int = Field(..., ge=0)
+    Occupation: Literal["Salaried", "Self-Employed", "Student", "Retired", "Unemployed"]
+    IncomeGroup: Literal["Low", "Lower-Mid", "Upper-Mid", "High"]
+    Education: Literal["High School", "Diploma", "Bachelor", "Master", "PhD"]
+    Region: Literal["North", "South", "East", "West", "Central"]
+    CityType: Literal["Urban", "Suburban", "Rural"]
+    ContractType: Literal["Month-to-Month", "One Year", "Two Year"]
+    PlanType: Literal["Prepaid", "Postpaid"]
+    InternetType: Literal["None", "DSL", "Fiber", "5G"]
+    MonthlyCharges: float = Field(..., ge=0.0)
+    Tenure_Months: int = Field(1, ge=1)
+    PaymentMethod: Literal["Credit Card", "Bank Transfer", "UPI", "Cash", "Debit Card"]
+    AutoPay: Literal["Yes", "No"]
+    VoicePlan: Literal["Yes", "No"]
+    SMSPlan: Literal["Yes", "No"]
+    OTTSubscription: Literal["Yes", "No"]
+    InternationalCalling: Literal["Yes", "No"]
+    FamilyPlan: Literal["Yes", "No"]
+    CustomerSatisfactionScore: float = Field(4.0, ge=1.0, le=5.0)
+
 
 
 # ─── Customer Context (prediction + SHAP + segment) ───────────────────────────

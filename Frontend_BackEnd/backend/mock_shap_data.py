@@ -38,23 +38,29 @@ def get_full_customer_context(
     # 1. Real Predictions (Supervised XGBoost as primary default)
     primary_pred = predict_churn(customer_features, model_type=model_type)
 
-    # Also fetch secondary prediction for comparison
+    # If DB stored values are passed, prioritize them for exact table/detail view alignment
+    final_prob = churn_probability if churn_probability is not None else primary_pred["churn_probability"]
+    final_risk = risk_tier if risk_tier is not None else primary_pred["risk_tier"]
+
+    # Fetch secondary prediction for model comparison
     alt_model = "deep_learning" if model_type == "supervised" else "supervised"
     alt_pred = predict_churn(customer_features, model_type=alt_model)
 
     prediction = {
         "customer_id": customer_id,
-        "churn_probability": primary_pred["churn_probability"],
-        "risk_tier": primary_pred["risk_tier"],
+        "churn_probability": final_prob,
+        "risk_tier": final_risk,
         "model_used": model_type,
-        "supervised_probability": primary_pred["churn_probability"] if model_type == "supervised" else alt_pred["churn_probability"],
-        "supervised_risk_tier": primary_pred["risk_tier"] if model_type == "supervised" else alt_pred["risk_tier"],
-        "deep_learning_probability": alt_pred["churn_probability"] if model_type == "supervised" else primary_pred["churn_probability"],
-        "deep_learning_risk_tier": alt_pred["risk_tier"] if model_type == "supervised" else primary_pred["risk_tier"],
+        "supervised_probability": final_prob if model_type == "supervised" else alt_pred["churn_probability"],
+        "supervised_risk_tier": final_risk if model_type == "supervised" else alt_pred["risk_tier"],
+        "deep_learning_probability": alt_pred["churn_probability"] if model_type == "supervised" else final_prob,
+        "deep_learning_risk_tier": alt_pred["risk_tier"] if model_type == "supervised" else final_risk,
     }
 
     # 2. Real Customer Segment (Unsupervised K-Means Clustering)
     segment = get_customer_segment(customer_features)
+    if segment_name:
+        segment["name"] = segment_name
 
     # 3. Real SHAP Explanation matching EXACT same model_key
     real_factors = explain_prediction(customer_features, model_key=model_key, top_n=5)

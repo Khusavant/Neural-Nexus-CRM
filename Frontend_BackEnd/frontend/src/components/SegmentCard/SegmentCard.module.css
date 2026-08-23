@@ -19,12 +19,22 @@
   gap: var(--gap-md);
 }
 
-.icon {
-  font-size: 2rem;
-  line-height: 1;
+.iconWrap {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  background: var(--clr-surface-2);
+  border: 1px solid var(--clr-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  margin-top: 2px;
 }
+
+.iconAccent { color: var(--clr-accent); }
+.iconWarn   { color: var(--clr-medium); }
+.iconDanger { color: var(--clr-high); }
+
 
 .text { display: flex; flex-direction: column; gap: 4px; }
 

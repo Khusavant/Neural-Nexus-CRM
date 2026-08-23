@@ -14,13 +14,69 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database import get_db
-from models import Customer
-from schemas import CustomerOut, StatusUpdate, CustomerContext
+from db_models import Customer
+from schemas import CustomerOut, StatusUpdate, CustomerContext, NewCustomerCreate
+
 from mock_shap_data import get_full_customer_context
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 
 ALLOWED_STATUSES = {"not_contacted", "email_sent", "call_scheduled", "resolved"}
+
+DEFAULT_CUSTOMER_FEATURES = {
+    # Usage & Activity
+    "MonthlyCallMinutes": 200.0,
+    "MonthlySMS": 30.0,
+    "MonthlyDataUsageGB": 10.0,
+    "PeakHourUsagePct": 35.0,
+    "RoamingUsageMinutes": 0.0,
+    "InternationalCallsCount": 0,
+    "NightUsagePct": 15.0,
+    "WeekendUsagePct": 25.0,
+    "AvgSessionDurationMin": 15.0,
+    "ActiveDaysPerMonth": 20,
+    "MobileAppSessionsPerMonth": 5,
+    "WebsiteLoginFrequency": 3,
+    # Payment & Financial History
+    "LatePaymentsCount": 0,
+    "OutstandingBalance": 0.0,
+    "DiscountReceivedPct": 0.0,
+    "RechargeFrequency": 1,
+    "LastRechargeAmount": 65.0,
+    "PaymentDelayDays": 0,
+    # Support & Complaints
+    "BillingComplaintsCount": 0,
+    "NumComplaints": 0,
+    "ComplaintResolutionTimeHrs": 0.0,
+    "SupportCallsCount": 0,
+    "TicketEscalationsCount": 0,
+    # Network Quality SLA
+    "AvgSignalStrengthPct": 85.0,
+    "CallDropRatePct": 1.0,
+    "NetworkDowntimeHrs": 0.5,
+    "AvgInternetSpeedMbps": 50.0,
+    "CoverageRating": 4.0,
+    # Loyalty & Marketing
+    "LoyaltyProgramMember": "No",
+    "RewardPoints": 0.0,
+    "ReferralCount": 0,
+    "MarketingEmailOpenRatePct": 20.0,
+    "PromotionAcceptance": "No",
+}
+
+
+def _generate_new_customer_id(db: Session) -> str:
+    rows = db.query(Customer.customer_id).filter(Customer.customer_id.like("CUST-%")).all()
+    max_num = 0
+    for (cid,) in rows:
+        try:
+            num = int(cid.split("-")[1])
+            if num > max_num:
+                max_num = num
+        except (IndexError, ValueError):
+            pass
+    return f"CUST-{max_num + 1:05d}"
+
 
 
 @router.get("", response_model=list[CustomerOut])
@@ -34,6 +90,45 @@ def list_customers(limit: int = 100, offset: int = 0, db: Session = Depends(get_
     if limit is not None:
         query = query.offset(offset).limit(limit)
     return query.all()
+
+
+@router.post("", response_model=CustomerContext, status_code=201)
+def create_customer(body: NewCustomerCreate, db: Session = Depends(get_db)):
+    """
+    Create a new customer, fill defaults, run real ML/DL prediction pipeline
+    (XGBoost risk, K-Means segment, SHAP explanation), save to crm.db, and return CustomerContext.
+    """
+    customer_id = _generate_new_customer_id(db)
+
+    user_dict = body.model_dump() if hasattr(body, "model_dump") else body.dict()
+    features_dict = DEFAULT_CUSTOMER_FEATURES.copy()
+    features_dict.update(user_dict)
+    features_dict["LastRechargeAmount"] = float(user_dict.get("MonthlyCharges", 65.0))
+    features_dict["customer_id"] = customer_id
+
+    # Run real prediction + SHAP + segment inference
+    context = get_full_customer_context(
+        customer_id=customer_id,
+        customer_features=features_dict,
+        model_type="supervised",
+    )
+
+    new_customer = Customer(
+        customer_id=customer_id,
+        name=body.name,
+        risk_tier=context["prediction"]["risk_tier"],
+        churn_probability=context["prediction"]["churn_probability"],
+        segment_name=context["segment"]["name"],
+        last_contacted_at=None,
+        retention_status="not_contacted",
+        features_json=json.dumps(features_dict),
+    )
+    db.add(new_customer)
+    db.commit()
+    db.refresh(new_customer)
+
+    return context
+
 
 
 
