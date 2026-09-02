@@ -109,16 +109,21 @@ def list_customers(
     query = db.query(Customer).options(defer(Customer.features_json))
 
     if search and search.strip():
-        pattern = f"%{search.strip()}%"
-        query = query.filter(
-            or_(
-                Customer.name.ilike(pattern),
-                Customer.customer_id.ilike(pattern),
+        s_val = search.strip()
+        if s_val.upper().startswith("CUST-"):
+            query = query.filter(Customer.customer_id == s_val.upper())
+        else:
+            pattern = f"%{s_val}%"
+            query = query.filter(
+                or_(
+                    Customer.name.like(pattern),
+                    Customer.customer_id.like(pattern),
+                )
             )
-        )
 
     if risk_tier and risk_tier.lower() != "all":
-        query = query.filter(Customer.risk_tier.ilike(risk_tier))
+        tier_normalized = risk_tier.capitalize()
+        query = query.filter(Customer.risk_tier == tier_normalized)
 
     if segment_name and segment_name.lower() != "all":
         query = query.filter(Customer.segment_name == segment_name)
@@ -184,9 +189,9 @@ def get_customer_stats(db: Session = Depends(get_db)):
     call_scheduled = status_counts.get("call_scheduled", 0)
     resolved = status_counts.get("resolved", 0)
 
-    # Fast tuple query (skips heavy ORM model instantiations for 90x speedup)
+    # Fast tuple query (uses B-Tree index idx_risk_churn)
     high_rows = db.query(Customer.churn_probability, Customer.features_json, Customer.segment_name)\
-                  .filter(Customer.risk_tier.ilike("high")).limit(2500).all()
+                  .filter(Customer.risk_tier == "High").limit(2500).all()
     
     raw_at_risk_rev = 0.0
     segment_counts = {}
