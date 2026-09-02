@@ -57,13 +57,13 @@ STATUS_WEIGHTS = [0.60, 0.20, 0.10, 0.10]
 
 
 def seed(num_records: int = 300000, chunk_size: int = 5000):
-    Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
-        print("Clearing existing customer database...")
-        db.query(Customer).delete()
-        db.commit()
+        existing_count = db.query(Customer).count()
+        if existing_count > 0:
+            print(f"ℹ️ Database already contains {existing_count:,} records — skipping seed.")
+            return
 
         dataset_path = PROJECT_ROOT / "data" / "Cleaned_dataset.csv"
         print(f"Loading raw records in streaming chunks of {chunk_size:,} from {dataset_path}...")
