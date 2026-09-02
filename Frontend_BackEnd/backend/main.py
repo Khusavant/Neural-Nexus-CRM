@@ -16,6 +16,8 @@ import sys
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
@@ -36,38 +38,44 @@ BACKEND_DIR = Path(__file__).resolve().parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
+import threading
+
 from seed import seed
-
-# Only seed if the database is empty (first run) — prevents data loss on restart
-if os.environ.get("AUTO_SEED", "true").lower() != "false":
-    count = db_count = 0
-    try:
-        from database import SessionLocal
-        from db_models import Customer
-        db = SessionLocal()
-        try:
-            db_count = db.query(Customer).count()
-        finally:
-            db.close()
-    except Exception:
-        db_count = 0
-
-    if db_count == 0:
-        print("🌱 Database empty — auto-seeding from CSV dataset...")
-        try:
-            seed(num_records=int(os.environ.get("SEED_RECORDS", "2000")))
-            print("✅ Auto-seed complete.")
-        except Exception as e:
-            print(f"⚠️ Auto-seed failed: {e}")
-
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 
 app = FastAPI(
     title="Neural Nexus CRM API",
     description="Customer Churn Prediction & Retention Platform — Backend",
     version="1.0.0",
 )
+
+
+def _background_auto_seed():
+    if os.environ.get("AUTO_SEED", "true").lower() != "false":
+        db_count = 0
+        try:
+            from database import SessionLocal
+            from db_models import Customer
+            db = SessionLocal()
+            try:
+                db_count = db.query(Customer).count()
+            finally:
+                db.close()
+        except Exception:
+            db_count = 0
+
+        if db_count == 0:
+            print("🌱 Database empty — auto-seeding dataset records in background thread...")
+            try:
+                target_records = int(os.environ.get("SEED_RECORDS", "300000"))
+                seed(num_records=target_records, chunk_size=20000)
+                print(f"✅ Background auto-seed complete ({target_records:,} records).")
+            except Exception as e:
+                print(f"⚠️ Background auto-seed failed: {e}")
+
+
+@app.on_event("startup")
+def on_startup():
+    threading.Thread(target=_background_auto_seed, daemon=True).start()
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request, exc: RequestValidationError):

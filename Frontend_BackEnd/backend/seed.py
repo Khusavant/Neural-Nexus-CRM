@@ -50,11 +50,13 @@ LAST_NAMES = [
     "Rao", "Gomez", "Kowalski", "Chowdhury", "Bernard", "Yilmaz", "Deshmukh", "Costa", "Venkatesh", "Taylor"
 ]
 
+import gc
+
 STATUSES = ["not_contacted", "email_sent", "call_scheduled", "resolved"]
 STATUS_WEIGHTS = [0.60, 0.20, 0.10, 0.10]
 
 
-def seed(num_records: int = 300000):
+def seed(num_records: int = 300000, chunk_size: int = 20000):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
@@ -64,74 +66,83 @@ def seed(num_records: int = 300000):
         db.commit()
 
         dataset_path = PROJECT_ROOT / "data" / "Cleaned_dataset.csv"
-        print(f"Loading raw records sequentially from {dataset_path}...")
-        df_raw = pd.read_csv(dataset_path)
-        if num_records is not None and num_records > 0:
-            df_raw = df_raw.head(num_records)
-        df_raw_features = df_raw.drop(columns=["Churn"], errors="ignore")
+        print(f"Loading raw records in streaming chunks of {chunk_size:,} from {dataset_path}...")
 
-
-        print("Executing fast batch inference across Supervised XGBoost & K-Means...")
         schema = XGBoostFeatureSchema()
-        X_xgb = schema.transform(df_raw_features)
         xgb_model = _get_supervised_model()
-        xgb_probs = xgb_model.predict_proba(X_xgb)[:, 1]
-
         kmeans, scaler, segment_labels = _get_kmeans_artifacts()
         feat_names_45 = list(scaler.feature_names_in_)
-        df_45 = pd.get_dummies(df_raw_features, columns=["Gender", "IncomeGroup", "CityType"])
-        for col in feat_names_45:
-            if col not in df_45.columns:
-                df_45[col] = 0
-        df_45 = df_45[feat_names_45]
-        X_kmeans = scaler.transform(df_45)
-        cluster_ids = kmeans.predict(X_kmeans)
 
-        print(f"Seeding {len(df_raw_features):,} customer records into crm.db (1-to-1 dataset index mapping)...")
         random.seed(42)
         base_time = datetime.now(timezone.utc)
-        customers = []
+        global_counter = 0
 
-        for i in range(len(df_raw_features)):
-            cid = f"CUST-{i+1:05d}"
-            name = f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}"
-            raw_dict = df_raw_features.iloc[i].to_dict()
+        for df_chunk in pd.read_csv(dataset_path, chunksize=chunk_size):
+            if num_records is not None and global_counter >= num_records:
+                break
 
-            prob = round(float(xgb_probs[i]), 4)
-            if prob >= 0.7:
-                risk_tier = "High"
-            elif prob >= 0.45:
-                risk_tier = "Medium"
-            else:
-                risk_tier = "Low"
+            if num_records is not None and (global_counter + len(df_chunk)) > num_records:
+                df_chunk = df_chunk.head(num_records - global_counter)
 
-            c_id = str(int(cluster_ids[i]))
-            segment_info = segment_labels.get(c_id, {"name": f"Segment {c_id}"})
-            segment_name = segment_info.get("name", f"Segment {c_id}")
+            df_raw_features = df_chunk.drop(columns=["Churn"], errors="ignore")
 
-            status = random.choices(STATUSES, weights=STATUS_WEIGHTS, k=1)[0]
-            if status != "not_contacted":
-                days_ago = random.randint(1, 30)
-                contacted_at = (base_time - timedelta(days=days_ago)).isoformat()
-            else:
-                contacted_at = None
+            # Batch inference on 20k chunk
+            X_xgb = schema.transform(df_raw_features)
+            xgb_probs = xgb_model.predict_proba(X_xgb)[:, 1] if xgb_model is not None else np.zeros(len(df_raw_features))
 
-            clean_feat = {k: float(v) if isinstance(v, (np.floating, float)) else v for k, v in raw_dict.items()}
+            df_45 = pd.get_dummies(df_raw_features, columns=["Gender", "IncomeGroup", "CityType"])
+            for col in feat_names_45:
+                if col not in df_45.columns:
+                    df_45[col] = 0
+            df_45 = df_45[feat_names_45]
+            X_kmeans = scaler.transform(df_45)
+            cluster_ids = kmeans.predict(X_kmeans)
 
-            customers.append({
-                "customer_id": cid,
-                "name": name,
-                "risk_tier": risk_tier,
-                "churn_probability": prob,
-                "segment_name": segment_name,
-                "last_contacted_at": contacted_at,
-                "retention_status": status,
-                "features_json": json.dumps(clean_feat),
-            })
+            customers = []
+            for i in range(len(df_raw_features)):
+                global_counter += 1
+                cid = f"CUST-{global_counter:05d}"
+                name = f"{random.choice(FIRST_NAMES)} {random.choice(LAST_NAMES)}"
+                raw_dict = df_raw_features.iloc[i].to_dict()
 
-        print("Inserting records into SQLite...")
-        db.bulk_insert_mappings(Customer, customers)
-        db.commit()
+                prob = round(float(xgb_probs[i]), 4)
+                if prob >= 0.7:
+                    risk_tier = "High"
+                elif prob >= 0.45:
+                    risk_tier = "Medium"
+                else:
+                    risk_tier = "Low"
+
+                c_id = str(int(cluster_ids[i]))
+                segment_info = segment_labels.get(c_id, {"name": f"Segment {c_id}"})
+                segment_name = segment_info.get("name", f"Segment {c_id}")
+
+                status = random.choices(STATUSES, weights=STATUS_WEIGHTS, k=1)[0]
+                if status != "not_contacted":
+                    days_ago = random.randint(1, 30)
+                    contacted_at = (base_time - timedelta(days=days_ago)).isoformat()
+                else:
+                    contacted_at = None
+
+                clean_feat = {k: float(v) if isinstance(v, (np.floating, float)) else v for k, v in raw_dict.items()}
+
+                customers.append({
+                    "customer_id": cid,
+                    "name": name,
+                    "risk_tier": risk_tier,
+                    "churn_probability": prob,
+                    "segment_name": segment_name,
+                    "last_contacted_at": contacted_at,
+                    "retention_status": status,
+                    "features_json": json.dumps(clean_feat),
+                })
+
+            db.bulk_insert_mappings(Customer, customers)
+            db.commit()
+            print(f"  ✓ Processed and committed chunk ({global_counter:,} total records)...")
+
+            del customers, df_chunk, df_raw_features, X_xgb, df_45, X_kmeans, cluster_ids
+            gc.collect()
 
         total = db.query(Customer).count()
         high = db.query(Customer).filter(Customer.risk_tier == "High").count()

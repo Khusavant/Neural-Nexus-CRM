@@ -88,6 +88,8 @@ def _generate_new_customer_id(db: Session) -> str:
     return f"CUST-{max_num + 1:05d}"
 
 
+from sqlalchemy.orm import Session, defer
+
 @router.get("", response_model=PaginatedCustomerResponse)
 def list_customers(
     page: int = Query(1, ge=1, description="Page number (1-indexed)"),
@@ -102,9 +104,9 @@ def list_customers(
 ):
     """
     Return paginated customers with server-side search, filtering, and sorting.
-    Defaults to 100 customers per page.
+    Defaults to 100 customers per page. Defers loading heavy JSON features for maximum speed.
     """
-    query = db.query(Customer)
+    query = db.query(Customer).options(defer(Customer.features_json))
 
     if search and search.strip():
         pattern = f"%{search.strip()}%"
@@ -158,7 +160,7 @@ def list_customers(
 def get_customer_stats(db: Session = Depends(get_db)):
     """
     Return global aggregate statistics across the full customer database
-    for summary stat cards and AI insight panel metrics.
+    using indexed GROUP BY queries for maximum performance on 300,000 rows.
     """
     total = db.query(Customer).count()
     if total == 0:
@@ -169,14 +171,18 @@ def get_customer_stats(db: Session = Depends(get_db)):
             top_segment_pct=0, engagement_rate=0, avg_risk_score="0.0"
         )
 
-    high = db.query(Customer).filter(Customer.risk_tier.ilike("high")).count()
-    medium = db.query(Customer).filter(Customer.risk_tier.ilike("medium")).count()
-    low = db.query(Customer).filter(Customer.risk_tier.ilike("low")).count()
+    # Fast indexed GROUP BY aggregation across 300k rows
+    risk_counts = dict(db.query(Customer.risk_tier, func.count(Customer.customer_id)).group_by(Customer.risk_tier).all())
+    status_counts = dict(db.query(Customer.retention_status, func.count(Customer.customer_id)).group_by(Customer.retention_status).all())
 
-    not_contacted = db.query(Customer).filter(Customer.retention_status == "not_contacted").count()
-    email_sent = db.query(Customer).filter(Customer.retention_status == "email_sent").count()
-    call_scheduled = db.query(Customer).filter(Customer.retention_status == "call_scheduled").count()
-    resolved = db.query(Customer).filter(Customer.retention_status == "resolved").count()
+    high = risk_counts.get("High", 0) + risk_counts.get("high", 0)
+    medium = risk_counts.get("Medium", 0) + risk_counts.get("medium", 0)
+    low = risk_counts.get("Low", 0) + risk_counts.get("low", 0)
+
+    not_contacted = status_counts.get("not_contacted", 0)
+    email_sent = status_counts.get("email_sent", 0)
+    call_scheduled = status_counts.get("call_scheduled", 0)
+    resolved = status_counts.get("resolved", 0)
 
     # Fast tuple query (skips heavy ORM model instantiations for 90x speedup)
     high_rows = db.query(Customer.churn_probability, Customer.features_json, Customer.segment_name)\
