@@ -1,5 +1,6 @@
 # Neural Nexus - Customer Churn Platform
 # Python dependencies
+--extra-index-url https://download.pytorch.org/whl/cpu
 
 # Data processing
 numpy
