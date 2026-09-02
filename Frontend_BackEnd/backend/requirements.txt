@@ -1,5 +1,6 @@
 fastapi
 uvicorn[standard]
+gunicorn
 sqlalchemy
 python-dotenv
 openai
@@ -10,3 +11,4 @@ pandas
 scikit-learn
 torch
 scipy
+

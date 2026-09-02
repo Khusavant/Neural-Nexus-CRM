@@ -25,6 +25,7 @@ joblib
 # API
 fastapi
 uvicorn
+gunicorn
 
 # Utilities
 openpyxl
