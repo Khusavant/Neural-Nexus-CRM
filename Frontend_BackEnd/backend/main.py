@@ -51,10 +51,6 @@ app = FastAPI(
 
 def _background_auto_seed():
     if os.environ.get("AUTO_SEED", "true").lower() != "false":
-        lock_file = Path("/tmp/seeding.lock")
-        if lock_file.exists():
-            return
-
         db_count = 0
         try:
             from database import SessionLocal
@@ -68,20 +64,13 @@ def _background_auto_seed():
             db_count = 0
 
         if db_count == 0:
+            print("🌱 Database empty — auto-seeding dataset records in background thread...")
             try:
-                lock_file.touch()
-                print("🌱 Database empty — auto-seeding dataset records in background thread...")
                 target_records = int(os.environ.get("SEED_RECORDS", "300000"))
                 seed(num_records=target_records, chunk_size=5000)
                 print(f"✅ Background auto-seed complete ({target_records:,} records).")
             except Exception as e:
                 print(f"⚠️ Background auto-seed failed: {e}")
-            finally:
-                if lock_file.exists():
-                    try:
-                        lock_file.unlink()
-                    except Exception:
-                        pass
 
 
 @app.on_event("startup")
