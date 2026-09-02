@@ -17,8 +17,6 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-import shap
-import torch
 
 logger = logging.getLogger(__name__)
 
@@ -32,8 +30,6 @@ if str(DEEP_LEARNING_SCRIPTS) not in sys.path:
     sys.path.append(str(DEEP_LEARNING_SCRIPTS))
 if str(EXPLAINABLE_AI_DIR) not in sys.path:
     sys.path.insert(0, str(EXPLAINABLE_AI_DIR))
-
-from model import ChurnMLP, ChurnMLPImproved, Preprocessor, TARGET_COL, get_device
 
 # Model artifact paths
 DEEP_MODELS_DIR = PROJECT_ROOT / "Deep_Learning" / "models"
@@ -61,6 +57,8 @@ _cached_segment_labels = None
 def _get_preprocessor_and_model():
     global _cached_preprocessor, _cached_pytorch_model
     if _cached_preprocessor is None or _cached_pytorch_model is None:
+        import torch
+        from model import ChurnMLP, ChurnMLPImproved, Preprocessor, TARGET_COL, get_device
         device = get_device()
         _cached_preprocessor = Preprocessor.load(PREPROCESSOR_PATH)
         checkpoint = torch.load(PYTORCH_MODEL_PATH, map_location=device, weights_only=False)
@@ -344,6 +342,10 @@ def explain_prediction(customer_features: dict, model_key: str = "xgboost", top_
             exc,
             exc_info=True,
         )
+        import torch
+        import shap
+        from model import get_device
+
         preprocessor, pytorch_model = _get_preprocessor_and_model()
         df = _prepare_input_df(customer_features, preprocessor)
         X = preprocessor.transform(df)
