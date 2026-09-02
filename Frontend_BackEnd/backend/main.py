@@ -86,13 +86,21 @@ async def validation_exception_handler(request, exc: RequestValidationError):
 
 
 # ─── CORS ─────────────────────────────────────────────────────────────────────
-# Locked to the Vite dev server only. Do NOT widen to "*" — that would expose
-# the API to any origin once deployed.
+allowed_origins_env = os.environ.get("ALLOWED_ORIGINS", "")
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+]
+if allowed_origins_env:
+    origins.extend([o.strip() for o in allowed_origins_env.split(",") if o.strip()])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=origins if allowed_origins_env else ["*"],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH"],
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
