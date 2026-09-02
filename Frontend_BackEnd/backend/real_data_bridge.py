@@ -110,11 +110,11 @@ def _get_kmeans_artifacts():
     return _cached_kmeans, _cached_scaler, _cached_segment_labels
 
 
-def _prepare_input_df(customer_features: dict, preprocessor: Preprocessor) -> pd.DataFrame:
+def _prepare_input_df(customer_features: dict, preprocessor) -> pd.DataFrame:
     df = pd.DataFrame([customer_features])
-    df[TARGET_COL] = "No"
+    df["Churn"] = "No"
 
-    for col in preprocessor.categorical_cols:
+    for col in getattr(preprocessor, "categorical_cols", []):
         if col not in df.columns:
             df[col] = "Unknown"
     for col in preprocessor.numeric_cols:
