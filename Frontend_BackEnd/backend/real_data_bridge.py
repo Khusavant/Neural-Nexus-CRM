@@ -150,6 +150,9 @@ def predict_churn(customer_features: dict, model_type: str = "supervised") -> di
             model_type = "deep_learning"
 
     if model_type != "supervised":
+        import torch
+        from model import get_device
+
         preprocessor, pytorch_model = _get_preprocessor_and_model()
         df = _prepare_input_df(customer_features, preprocessor)
         X = preprocessor.transform(df)
