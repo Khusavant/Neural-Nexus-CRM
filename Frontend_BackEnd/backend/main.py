@@ -55,7 +55,7 @@ if os.environ.get("AUTO_SEED", "true").lower() != "false":
     if db_count == 0:
         print("🌱 Database empty — auto-seeding from CSV dataset...")
         try:
-            seed(num_records=int(os.environ.get("SEED_RECORDS", "300000")))
+            seed(num_records=int(os.environ.get("SEED_RECORDS", "2000")))
             print("✅ Auto-seed complete.")
         except Exception as e:
             print(f"⚠️ Auto-seed failed: {e}")
