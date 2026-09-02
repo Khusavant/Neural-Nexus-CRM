@@ -8,6 +8,7 @@
 *.sqlite
 *.sqlite3
 crm.db
+!Frontend_BackEnd/backend/crm.db
 
 # Python bytecode & virtual environments
 __pycache__/

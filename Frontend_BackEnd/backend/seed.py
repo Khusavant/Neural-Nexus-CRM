@@ -61,14 +61,9 @@ def seed(num_records: int = 2000, chunk_size: int = 2000):
     db = SessionLocal()
     try:
         existing_count = db.query(Customer).count()
-        if existing_count == num_records:
-            print(f"ℹ️ Database already contains exact {existing_count:,} records — skipping seed.")
+        if existing_count >= num_records:
+            print(f"ℹ️ Database already contains {existing_count:,} records — skipping seed.")
             return
-
-        if existing_count > 0:
-            print(f"Resetting database to {num_records:,} demo records...")
-            db.query(Customer).delete()
-            db.commit()
 
         dataset_path = PROJECT_ROOT / "data" / "Cleaned_dataset.csv"
         print(f"Loading raw records in streaming chunks of {chunk_size:,} from {dataset_path}...")
