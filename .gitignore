@@ -20,3 +20,91 @@ venv/
 node_modules/
 dist/
 .vite/
+
+# Unnecessary for deployment
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+sdist/
+develop-eggs/
+installed.cfg
+lib/
+lib64/
+parts/
+var/
+*.whl
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Data files (large, auto-generated)
+*.db
+*.sqlite
+*.sqlite3
+crm.db
+clean.csv
+data/clean.csv
+data/Raw_dataset.csv
+Supervised_Learning/clean.csv
+Deep_Learning/experiment_comparison.csv
+
+# Model training outputs (keep only production models)
+Supervised_Learning/outputs/
+Supervised_Learning/notebooks/
+Supervised_Learning/scripts/
+Supervised_Learning/*.ipynb
+Deep_Learning/notebooks/
+Deep_Learning/outputs/
+Deep_Learning/models/checkpoints/
+Deep_Learning/models/test_data.pt
+Unsupervised_Learning/notebooks/
+Unsupervised_Learning/scripts/
+Explainable_AI/outputs/
+Explainable_AI/fastapi_app.py
+Explainable_AI/main.py
+Explainable_AI/requirements.txt
+
+# Development/EDA
+Data_Cleaning_EDA/
+documents/
+
+# Frontend build (auto-generated)
+Frontend_BackEnd/frontend/dist/
+Frontend_BackEnd/frontend/node_modules/
+
+# Environment
+.env
+.env.local
+*.env
+!.env.example
+
+# Docker
+.dockerignore
+docker-compose.yml
+Dockerfile
