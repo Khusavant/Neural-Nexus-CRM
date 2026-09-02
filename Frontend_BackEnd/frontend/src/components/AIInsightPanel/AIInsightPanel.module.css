@@ -1,32 +1,76 @@
-.panel {
-  width: 260px;
-  min-width: 260px;
-  height: 100vh;
-  position: sticky;
-  top: 0;
-  background: rgba(15, 23, 42, 0.6);
-  border-left: 1px solid var(--clr-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  padding: 24px 18px;
+.container {
+  position: fixed;
+  right: 24px;
+  top: 86px;
+  z-index: 250;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+
+.collapsed {
+  width: auto;
+  height: auto;
+}
+
+.floatingBadge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25) 0%, rgba(192, 132, 252, 0.25) 100%);
+  border: 1px solid rgba(192, 132, 252, 0.4);
+  color: #e0e7ff;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+  transition: all 0.2s ease;
+}
+
+.floatingBadge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(99, 102, 241, 0.45);
+}
+
+.sparkleGlow {
+  color: #c084fc;
+}
+
+.expanded {
+  width: 290px;
+  max-height: calc(100vh - 40px);
+  background: rgba(13, 17, 23, 0.95);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 16px;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65), 0 0 20px rgba(99, 102, 241, 0.15);
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.drawerContent {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  overflow-y: auto;
-  z-index: 90;
+  gap: 18px;
+  animation: fadeIn 0.2s ease forwards;
 }
 
 .header {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--clr-border);
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .sparkleIcon {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 8px;
   background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(192, 132, 252, 0.2) 100%);
   border: 1px solid rgba(99, 102, 241, 0.3);
@@ -37,30 +81,29 @@
 }
 
 .title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: var(--clr-text);
-  letter-spacing: -0.01em;
+  color: #f8fafc;
 }
 
 .section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sectionTitle {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: var(--clr-text-muted);
+  color: #94a3b8;
   letter-spacing: 0.02em;
 }
 
 .insightCard {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -73,14 +116,14 @@
 }
 
 .label {
-  font-size: 0.72rem;
-  color: var(--clr-text-dim);
+  font-size: 0.7rem;
+  color: #94a3b8;
   display: flex;
   align-items: center;
 }
 
 .badgeVal {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #818cf8;
   background: rgba(99, 102, 241, 0.15);
@@ -89,18 +132,17 @@
 }
 
 .segmentName {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--clr-text);
+  color: #f8fafc;
 }
 
 .subtext {
-  font-size: 0.72rem;
-  color: var(--clr-text-muted);
+  font-size: 0.7rem;
+  color: #94a3b8;
   line-height: 1.4;
 }
 
-/* Risk Breakdown Bars */
 .riskItem {
   display: flex;
   flex-direction: column;
@@ -111,7 +153,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
 }
 
 .riskDotHigh { width: 6px; height: 6px; border-radius: 50%; background: var(--clr-high); }
@@ -119,14 +161,14 @@
 .riskDotLow  { width: 6px; height: 6px; border-radius: 50%; background: var(--clr-low); }
 
 .riskLabel {
-  color: var(--clr-text-muted);
+  color: #94a3b8;
   flex: 1;
   margin-left: 8px;
 }
 
 .riskVal {
   font-weight: 600;
-  color: var(--clr-text);
+  color: #f8fafc;
   font-size: 0.72rem;
 }
 
@@ -141,7 +183,6 @@
 .barMed  { height: 100%; background: var(--clr-medium); border-radius: 4px; }
 .barLow  { height: 100%; background: var(--clr-low); border-radius: 4px; }
 
-/* Metric Grid */
 .metricGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -150,9 +191,9 @@
 
 .metricBox {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid var(--clr-border);
-  border-radius: var(--radius-md);
-  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -160,19 +201,18 @@
 }
 
 .metricVal {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: var(--clr-text);
+  color: #f8fafc;
 }
 
 .metricLabel {
-  font-size: 0.68rem;
-  color: var(--clr-text-muted);
+  font-size: 0.65rem;
+  color: #94a3b8;
   margin-top: 2px;
 }
 
-@media (max-width: 1280px) {
-  .panel {
-    display: none;
-  }
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
 }

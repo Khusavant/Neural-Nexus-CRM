@@ -1,0 +1,12 @@
+node_modules
+dist
+*.db
+*.sqlite
+*.sqlite3
+crm.db
+__pycache__
+*.pyc
+*.pyo
+.git
+.env
+venv

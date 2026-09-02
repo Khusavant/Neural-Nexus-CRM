@@ -126,11 +126,12 @@
 .segment {
   color: var(--clr-text-muted);
   font-size: 0.825rem;
-  max-width: 180px;
+  max-width: 220px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 
 .date { color: var(--clr-text-muted); font-size: 0.8rem; }
 

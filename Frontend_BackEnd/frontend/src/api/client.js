@@ -16,28 +16,53 @@ const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
  */
 async function apiFetch(path, options = {}) {
   const url = `${BASE_URL}${path}`;
-  const res = await fetch(url, {
-    headers: { "Content-Type": "application/json" },
-    ...options,
-  });
+  let errorDetail = "";
 
-  if (!res.ok) {
-    let detail = `HTTP ${res.status}`;
-    try {
-      const body = await res.json();
-      detail = body.detail ?? detail;
-    } catch {
-      // ignore JSON parse errors on error responses
+  try {
+    const res = await fetch(url, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+
+    if (!res.ok) {
+      try {
+        const body = await res.json();
+        errorDetail = body.detail ?? `HTTP ${res.status}`;
+      } catch {
+        errorDetail = `HTTP ${res.status}`;
+      }
+      throw new Error(errorDetail);
     }
-    throw new Error(detail);
-  }
 
-  return res.json();
+    return res.json();
+  } catch (err) {
+    // Handle network errors or other fetch failures
+    if (err instanceof TypeError) {
+      throw new Error("Network error - unable to reach the backend API. Please ensure the backend server is running.");
+    }
+    throw err;
+  }
 }
 
-/** List all customers from the CRM database, sorted by churn probability. */
-export async function listCustomers() {
-  return apiFetch("/customers?limit=50000");
+/** List customers from the CRM database with optional pagination, search, filters, and sort params. */
+export async function listCustomers(params = {}) {
+  const query = new URLSearchParams();
+  if (params.page) query.append("page", params.page);
+  if (params.page_size) query.append("page_size", params.page_size);
+  if (params.search) query.append("search", params.search);
+  if (params.risk_tier) query.append("risk_tier", params.risk_tier);
+  if (params.segment_name) query.append("segment_name", params.segment_name);
+  if (params.retention_status) query.append("retention_status", params.retention_status);
+  if (params.sort_by) query.append("sort_by", params.sort_by);
+  if (params.sort_order) query.append("sort_order", params.sort_order);
+
+  const queryString = query.toString();
+  return apiFetch(`/customers${queryString ? `?${queryString}` : ""}`);
+}
+
+/** Get global customer statistics for summary cards and AI insight panel. */
+export async function getCustomerStats() {
+  return apiFetch("/customers/stats");
 }
 
 /** Health check endpoint to verify backend ML pipeline connectivity. */

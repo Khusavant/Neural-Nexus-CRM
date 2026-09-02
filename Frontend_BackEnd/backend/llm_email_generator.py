@@ -109,7 +109,7 @@ def clean_all_placeholders(text: str, name: str = "Valued Customer") -> str:
         if 'customer' in inner: return full_name
         return ''
 
-    text = re.sub(r'\[([A-Za-z0-9\s/_\-\'\"]{2,40})\]', _catchall, text)
+    text = re.sub(r'\[([A-Za-z0-9\s/_\-\'\"]{2,40})\]', lambda m: _catchall(m), text)
     return text
 
 

@@ -52,6 +52,25 @@ export default function AddCustomerModal({ isOpen, onClose, onSuccess }) {
     e.preventDefault();
     setError(null);
 
+    // Validate all required fields
+    const requiredFields = [
+      "name", "Gender", "Age", "MaritalStatus", "Dependents",
+      "Occupation", "IncomeGroup", "Education", "Region", "CityType",
+      "ContractType", "PlanType", "InternetType", "MonthlyCharges",
+      "Tenure_Months", "PaymentMethod", "AutoPay", "VoicePlan",
+      "SMSPlan", "OTTSubscription", "InternationalCalling",
+      "FamilyPlan", "CustomerSatisfactionScore"
+    ];
+
+    const missing = requiredFields.filter(
+      field => !formData[field] && formData[field] !== 0 && formData[field] !== "No" && formData[field] !== "Yes"
+    );
+    
+    if (missing.length > 0) {
+      setError(`Missing required fields: ${missing.join(", ")}`);
+      return;
+    }
+
     if (!formData.name.trim()) {
       setError("Customer Full Name is required.");
       return;

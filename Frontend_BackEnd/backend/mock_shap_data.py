@@ -31,7 +31,11 @@ def get_full_customer_context(
     Hardcoded default is model_type="supervised" (XGBoost) for fast, consistent demo performance.
     """
     if customer_features is None:
-        customer_features = {"customer_id": customer_id}
+        from real_data_bridge import load_dataset
+        df = load_dataset()
+        # Use the first row from the real dataset as a feature template
+        customer_features = df.drop(columns=["Churn"]).iloc[0].to_dict()
+        customer_features["customer_id"] = customer_id
 
     model_key = "xgboost" if model_type == "supervised" else "mlp"
 

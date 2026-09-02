@@ -13,19 +13,23 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
+import os
 from pathlib import Path
 
-# SQLite file lives next to main.py inside backend/
+# DB URL: reads DATABASE_URL env var (PostgreSQL in production/cloud) or defaults to local SQLite
 DB_PATH = Path(__file__).resolve().parent / "crm.db"
-DATABASE_URL = f"sqlite:///{DB_PATH}"
+DATABASE_URL = os.environ.get("DATABASE_URL", f"sqlite:///{DB_PATH}")
 
+# Render/Heroku provide URLs starting with "postgres://" -> fix to "postgresql://" for SQLAlchemy
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
-engine = create_engine(
-    DATABASE_URL,
-    # Required for SQLite — prevents "check_same_thread" error when FastAPI
-    # runs multiple threads per request.
-    connect_args={"check_same_thread": False},
-)
+connect_args = {}
+if DATABASE_URL.startswith("sqlite"):
+    connect_args["check_same_thread"] = False
+
+engine = create_engine(DATABASE_URL, connect_args=connect_args)
+
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

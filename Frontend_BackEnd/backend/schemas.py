@@ -25,6 +25,34 @@ class CustomerOut(BaseModel):
         from_attributes = True  # allows building from SQLAlchemy ORM objects
 
 
+class PaginatedCustomerResponse(BaseModel):
+    items: List[CustomerOut]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class CustomerStatsResponse(BaseModel):
+    total: int
+    high: int
+    medium: int
+    low: int
+    not_contacted: int
+    email_sent: int
+    call_scheduled: int
+    resolved: int
+    at_risk_revenue_k: str
+    top_risk_segment: str
+    top_segment_pct: int
+    engagement_rate: int
+    avg_risk_score: str
+    segments: List[dict] = []
+    drivers: List[dict] = []
+
+
+
+
 class StatusUpdate(BaseModel):
     status: str
     # Allowed: "not_contacted" | "email_sent" | "call_scheduled" | "resolved"

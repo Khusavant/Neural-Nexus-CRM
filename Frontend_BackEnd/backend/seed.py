@@ -54,7 +54,7 @@ STATUSES = ["not_contacted", "email_sent", "call_scheduled", "resolved"]
 STATUS_WEIGHTS = [0.60, 0.20, 0.10, 0.10]
 
 
-def seed(num_records: int = 10000):
+def seed(num_records: int = 300000):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
@@ -65,8 +65,11 @@ def seed(num_records: int = 10000):
 
         dataset_path = PROJECT_ROOT / "data" / "Cleaned_dataset.csv"
         print(f"Loading raw records sequentially from {dataset_path}...")
-        df_raw = pd.read_csv(dataset_path).head(num_records)
+        df_raw = pd.read_csv(dataset_path)
+        if num_records is not None and num_records > 0:
+            df_raw = df_raw.head(num_records)
         df_raw_features = df_raw.drop(columns=["Churn"], errors="ignore")
+
 
         print("Executing fast batch inference across Supervised XGBoost & K-Means...")
         schema = XGBoostFeatureSchema()

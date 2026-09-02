@@ -3,3 +3,10 @@ uvicorn[standard]
 sqlalchemy
 python-dotenv
 openai
+joblib
+shap
+numpy
+pandas
+scikit-learn
+torch
+scipy

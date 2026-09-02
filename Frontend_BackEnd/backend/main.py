@@ -5,12 +5,15 @@ FastAPI application entry point for the Neural Nexus CRM backend.
 
 Responsibilities:
   - Initialise the SQLite database tables on startup
+  - Auto-seed database from CSV if empty (no data loss)
   - Load the GROQ_API_KEY from the .env file
   - Mount the customers and generate routers
   - Configure CORS to allow only the local Vite dev server
 """
 
 import os
+import sys
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,6 +27,38 @@ from routers import customers, generate
 
 # Create all tables defined in models.py if they don't exist yet
 Base.metadata.create_all(bind=engine)
+
+# ─── Auto-seed database if empty ─────────────────────────────────────────────
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+BACKEND_DIR = Path(__file__).resolve().parent
+
+# Ensure backend is in sys.path first
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from seed import seed
+
+# Only seed if the database is empty (first run) — prevents data loss on restart
+if os.environ.get("AUTO_SEED", "true").lower() != "false":
+    count = db_count = 0
+    try:
+        from database import SessionLocal
+        from db_models import Customer
+        db = SessionLocal()
+        try:
+            db_count = db.query(Customer).count()
+        finally:
+            db.close()
+    except Exception:
+        db_count = 0
+
+    if db_count == 0:
+        print("🌱 Database empty — auto-seeding from CSV dataset...")
+        try:
+            seed(num_records=int(os.environ.get("SEED_RECORDS", "300000")))
+            print("✅ Auto-seed complete.")
+        except Exception as e:
+            print(f"⚠️ Auto-seed failed: {e}")
 
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse

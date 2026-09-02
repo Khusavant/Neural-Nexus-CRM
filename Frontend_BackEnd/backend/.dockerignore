@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.pyc
+*.pyo
+venv
+.venv
+.env
+.env.local
+crm.db
+*.db
+*.sqlite
+*.sqlite3
+*.pt
+*.joblib
+*.pkl
+data/
+*.csv

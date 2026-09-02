@@ -1,0 +1,22 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Frontend_BackEnd/backend/Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./Frontend_BackEnd/backend/.env
+    environment:
+      - AUTO_SEED=true
+      - SEED_RECORDS=300000
+
+  frontend:
+    build:
+      context: ./Frontend_BackEnd/frontend
+      args:
+        VITE_API_BASE_URL: http://localhost:8000
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend

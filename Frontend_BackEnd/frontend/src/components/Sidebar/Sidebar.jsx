@@ -5,24 +5,24 @@ import { getHealthCheck } from "../../api/client";
 import styles from "./Sidebar.module.css";
 
 /**
- * Sidebar Component
- * Active Tab: "dashboard" | "customers" | "analytics"
+ * Sidebar Component — Classic Executive Nav Rail with Smooth Hover Expansion
  */
-export default function Sidebar({ activeTab = "dashboard", onTabSelect, setActiveTab }) {
+export default function Sidebar({
+  activeTab = "dashboard",
+  onTabSelect,
+  setActiveTab,
+}) {
   const [isOnline, setIsOnline] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     const checkStatus = async () => {
       try {
         const data = await getHealthCheck();
-        if (isMounted) {
-          setIsOnline(data && data.status === "ok");
-        }
+        if (isMounted) setIsOnline(data && data.status === "ok");
       } catch {
-        if (isMounted) {
-          setIsOnline(false);
-        }
+        if (isMounted) setIsOnline(false);
       }
     };
 
@@ -40,13 +40,21 @@ export default function Sidebar({ activeTab = "dashboard", onTabSelect, setActiv
   };
 
   return (
-    <aside className={styles.sidebar}>
+    <aside
+      className={`${styles.sidebar} ${isHovered ? styles.expanded : styles.rail}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+    >
       {/* Brand Header */}
       <div className={styles.brand}>
-        <LogoIcon size={32} />
-        <div className={styles.brandText}>
-          <span className={styles.brandTitle}>Neural Nexus</span>
-          <span className={styles.brandSub}>Retention Platform</span>
+        <div className={styles.logoWrap}>
+          <LogoIcon size={30} />
+          {isHovered && (
+            <div className={styles.brandText}>
+              <span className={styles.brandTitle}>Neural Nexus</span>
+              <span className={styles.brandSub}>Retention CRM</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -55,25 +63,28 @@ export default function Sidebar({ activeTab = "dashboard", onTabSelect, setActiv
         <button
           className={`${styles.navItem} ${activeTab === "dashboard" ? styles.active : ""}`}
           onClick={() => handleNavClick("dashboard")}
+          title="Executive Dashboard"
         >
-          <LayoutDashboard size={18} />
-          <span>Dashboard</span>
+          <LayoutDashboard size={20} className={styles.icon} />
+          {isHovered && <span>Dashboard</span>}
         </button>
 
         <button
           className={`${styles.navItem} ${activeTab === "customers" ? styles.active : ""}`}
           onClick={() => handleNavClick("customers")}
+          title="Customer Directory"
         >
-          <Users size={18} />
-          <span>Customers</span>
+          <Users size={20} className={styles.icon} />
+          {isHovered && <span>Customers</span>}
         </button>
 
         <button
           className={`${styles.navItem} ${activeTab === "analytics" ? styles.active : ""}`}
           onClick={() => handleNavClick("analytics")}
+          title="Risk Analytics"
         >
-          <BarChart3 size={18} />
-          <span>Analytics</span>
+          <BarChart3 size={20} className={styles.icon} />
+          {isHovered && <span>Analytics</span>}
         </button>
       </nav>
 
@@ -81,16 +92,18 @@ export default function Sidebar({ activeTab = "dashboard", onTabSelect, setActiv
       <div className={styles.footer}>
         <div className={`${styles.statusPill} ${isOnline ? styles.online : styles.offline}`}>
           <span className={`${styles.statusDot} ${isOnline ? styles.dotOnline : styles.dotOffline}`} />
-          {isOnline ? (
-            <>
-              <ShieldCheck size={14} className={styles.statusIcon} />
-              <span>ML Pipeline Live</span>
-            </>
-          ) : (
-            <>
-              <AlertCircle size={14} className={styles.statusIcon} />
-              <span>ML Pipeline Offline</span>
-            </>
+          {isHovered && (
+            isOnline ? (
+              <>
+                <ShieldCheck size={14} className={styles.statusIcon} />
+                <span>ML Pipeline Live</span>
+              </>
+            ) : (
+              <>
+                <AlertCircle size={14} className={styles.statusIcon} />
+                <span>Pipeline Offline</span>
+              </>
+            )
           )}
         </div>
       </div>

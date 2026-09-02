@@ -13,36 +13,29 @@ const STATUS_OPTIONS = ["not_contacted", "email_sent", "call_scheduled", "resolv
  * CRM Table — lists customers, allows sorting by column headers,
  * inline status updates with toasts, and row clicks for detail view.
  */
-export default function CRMTable({ customers, onSelectCustomer, onStatusChanged }) {
+export default function CRMTable({
+  customers = [],
+  onSelectCustomer,
+  onStatusChanged,
+  sortField = "churn_probability",
+  sortOrder = "desc",
+  onSortChange,
+}) {
   const [updatingId, setUpdatingId] = useState(null);
-  const [sortField, setSortField] = useState("churn_probability");
-  const [sortOrder, setSortOrder] = useState("desc");
   const { addToast } = useToast();
 
   const handleSort = (field) => {
+    let newOrder = "asc";
     if (sortField === field) {
-      setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"));
+      newOrder = sortOrder === "asc" ? "desc" : "asc";
     } else {
-      setSortField(field);
-      setSortOrder(field === "churn_probability" ? "desc" : "asc");
+      newOrder = field === "churn_probability" ? "desc" : "asc";
+    }
+    if (onSortChange) {
+      onSortChange(field, newOrder);
     }
   };
 
-  const sortedCustomers = useMemo(() => {
-    return [...customers].sort((a, b) => {
-      let valA = a[sortField];
-      let valB = b[sortField];
-
-      if (typeof valA === "string") {
-        valA = valA.toLowerCase();
-        valB = (valB || "").toLowerCase();
-      }
-
-      if (valA < valB) return sortOrder === "asc" ? -1 : 1;
-      if (valA > valB) return sortOrder === "asc" ? 1 : -1;
-      return 0;
-    });
-  }, [customers, sortField, sortOrder]);
 
   const handleStatusChange = useCallback(
     async (customerId, newStatus) => {
@@ -104,7 +97,7 @@ export default function CRMTable({ customers, onSelectCustomer, onStatusChanged 
           </tr>
         </thead>
         <tbody>
-          {sortedCustomers.map((c) => (
+          {customers.map((c) => (
             <tr
               key={c.customer_id}
               className={styles.row}
@@ -136,7 +129,8 @@ export default function CRMTable({ customers, onSelectCustomer, onStatusChanged 
                 </div>
               </td>
 
-              <td className={styles.segment}>{c.segment_name}</td>
+              <td className={styles.segment} title={c.segment_name}>{c.segment_name}</td>
+
               <td>
                 <StatusBadge type="status" value={c.retention_status} />
               </td>
