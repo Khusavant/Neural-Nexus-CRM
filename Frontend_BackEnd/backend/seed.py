@@ -56,7 +56,7 @@ STATUSES = ["not_contacted", "email_sent", "call_scheduled", "resolved"]
 STATUS_WEIGHTS = [0.60, 0.20, 0.10, 0.10]
 
 
-def seed(num_records: int = 300000, chunk_size: int = 20000):
+def seed(num_records: int = 300000, chunk_size: int = 5000):
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
